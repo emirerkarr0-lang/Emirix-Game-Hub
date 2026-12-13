@@ -1,0 +1,28 @@
+========================================================
+  OYUNLARINI BURAYA AT (games klasoru)
+========================================================
+
+Her oyun = BIR KLASOR.
+
+Ornek yapi:
+
+  games/
+  |-- uzay-oyunu/
+  |   |-- index.html     <-- oyunun (ZORUNLU)
+  |   |-- cover.png      <-- kapak resmi (istege bagli)
+  |   \-- game.json      <-- isim/aciklama/etiket (istege bagli)
+  |
+  \-- yilan-oyunu/
+      \-- index.html
+
+ADIMLAR:
+  1) Oyun klasorunu bu klasore kopyala.
+  2) Terminalde:   npm run build
+  3) Siteyi ac:     npm run dev
+       (dev aciktken yeni oyun koyarsan otomatik guncellenir)
+
+Klasor ismi ne olursa olsun listelenir.
+Basinda _ olanlar da (ornek oyun gibi) gosterilir.
+
+Yeni oyun sablonu olusturmak icin:
+  npm run new -- "Oyun Adi"

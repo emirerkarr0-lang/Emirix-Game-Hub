@@ -1,0 +1,22 @@
+{
+  "name": "emirix-game-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Emirix Game Hub - Oyun klasorunu 'games/' icine at, site otomatik guncellensin.",
+  "type": "commonjs",
+  "scripts": {
+    "build": "node tools/build.js",
+    "new": "node tools/new-game.js",
+    "dev": "node tools/server.js --watch",
+    "start": "node tools/server.js --watch",
+    "serve": "node tools/server.js"
+  },
+  "keywords": [
+    "games",
+    "hub",
+    "arcade",
+    "emirix"
+  ],
+  "author": "Emir",
+  "license": "MIT"
+}

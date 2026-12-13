@@ -1,0 +1,23 @@
+{
+  "siteName": "Emirix Game Hub",
+  "generatedAt": "2026-12-13T15:42:49.068Z",
+  "count": 1,
+  "games": [
+    {
+      "id": "ornek-oyun",
+      "name": "Yılan Oyunu (Örnek)",
+      "description": "Ok tuşları veya WASD ile yılanı yönlendir, elmaları topla. Bu bir ÖRNEK oyundur, silip kendi oyunlarını koyabilirsin.",
+      "tags": [
+        "arcade",
+        "klasik",
+        "retro"
+      ],
+      "thumbnail": "",
+      "url": "games/_ornek-oyun/index.html",
+      "folder": "_ornek-oyun",
+      "order": 0,
+      "featured": true,
+      "addedAt": "2026-12-13T15:38:59.040Z"
+    }
+  ]
+}

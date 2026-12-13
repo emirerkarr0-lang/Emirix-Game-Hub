@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emirix Game Hub 🎮</title>
+  <meta name="description" content="Emirix Game Hub - Tarayıcıda oynanan oyun koleksiyonu." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='78' font-size='80'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+
+  <!-- Üst bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">🎮</div>
+      <div>
+        <div class="title">Emirix <b>Game Hub</b></div>
+        <div class="sub">Kendi oyun koleksiyonun</div>
+      </div>
+    </div>
+    <div class="spacer"></div>
+    <div class="stat"><b id="statGames">0</b><span>Oyun</span></div>
+    <div class="stat"><b id="statFeatured">0</b><span>Öne Çıkan</span></div>
+    <div class="stat"><b id="statTags">0</b><span>Kategori</span></div>
+  </header>
+
+  <!-- Karşılama -->
+  <section class="hero">
+    <h1>Oyna, eğlen, <span class="grad">keşfet.</span></h1>
+    <p>Tüm oyunlar tek yerde. Aşağıdan bir oyun seç, anında tarayıcıda oynansın — kurulum yok, indirme yok.</p>
+  </section>
+
+  <!-- Araç çubuğu -->
+  <div class="toolbar">
+    <label class="search">
+      <span>🔍</span>
+      <input id="search" type="text" placeholder="Oyun ara... (isim, açıklama, etiket)" autocomplete="off" />
+    </label>
+    <div class="tags" id="tags"></div>
+  </div>
+
+  <!-- Oyun ızgarası -->
+  <main id="grid" class="grid"></main>
+
+  <!-- Boş durum -->
+  <div id="empty" class="empty hidden"></div>
+
+  <!-- Oyun oynatıcı -->
+  <div id="player" class="player hidden">
+    <div class="player-top">
+      <button id="pBack">← Geri</button>
+      <span id="pTitle"></span>
+      <div class="spacer"></div>
+      <a id="pOpen" href="#" target="_blank" rel="noopener">Tam ekran ↗</a>
+    </div>
+    <iframe id="pFrame" src="about:blank" allow="fullscreen; gamepad; autoplay"></iframe>
+  </div>
+
+  <!-- Alt bilgi -->
+  <footer>
+    <p><strong>Emirix Game Hub</strong> · Oyun eklemek için <code>games/</code> klasörüne at, sonra <code>npm run build</code> çalıştır.</p>
+    <p style="margin-top:8px">Yeni oyun şablonu: <code>npm run new -- "Oyun Adı"</code> · Yayın modu: <code>npm run dev</code></p>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

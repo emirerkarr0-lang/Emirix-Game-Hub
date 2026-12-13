@@ -1,0 +1,9 @@
+{
+  "name": "Yılan Oyunu (Örnek)",
+  "description": "Ok tuşları veya WASD ile yılanı yönlendir, elmaları topla. Bu bir ÖRNEK oyundur, silip kendi oyunlarını koyabilirsin.",
+  "tags": ["arcade", "klasik", "retro"],
+  "entry": "index.html",
+  "thumbnail": "",
+  "order": 0,
+  "featured": true
+}
