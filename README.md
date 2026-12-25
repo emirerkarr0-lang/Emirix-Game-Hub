@@ -5,13 +5,36 @@ Oyunu klasöre at → tool siteyi otomatik günceller. Kod bilmene gerek yok.
 
 ## ✨ Özellikler
 
-- **3 sekme:** 🕑 Son Oynadıkların · 🎮 Tüm Oyunlar · ⭐ Favorilerin
-- **Kayan üst bar:** Aşağı kaydırınca gizlenir, yukarı kaydırınca geri gelir
-- **Hareketli arka plan:** canvas parçacıkları + yüzen renk blob'ları + imleç ışığı
-- **LocalStorage kayıtları:** favoriler, son oynananlar (zamanlı), oynanma sayısı ve son açık sekme tarayıcıda saklanır
-- Favori kalbi, oynanma sayısı, "x dk önce" gibi detaylar, toast bildirimleri
-- Arama (isim/açıklama/etiket), etiket filtreleri, klavye ile gezinme (Enter ile aç, `/` ile ara, `Esc` ile çık)
-- Farklı ekran boyutları ve `prefers-reduced-motion` desteği
+**Mağaza görünümü**
+
+- Koyu, sinematik PC oyun mağazası arayüzü (Epic Games Store yaklaşımı, tamamen özgün EMIRIX kimliği)
+- **Öne çıkanlar carousel'i:** geniş oyun görselleri, gradient okunabilirlik katmanı, OYNA / Detaylar, nokta göstergeleri ve ileri-geri kontrolleri
+- **Günün Oyunu:** tarihe göre deterministik seçilir, gün içinde değişmez
+- **Devam Et:** en son oynadığın oyunlara hızlı dönüş
+- **Tüm Oyunlar:** oyun sayısı, kategori sekmeleri, sıralama (önerilen / A-Z / Z-A / en yeni / en çok oynanan), arama ve responsive ızgara
+- Oyun kartları: 16:9 kapak, başlık, kısa açıklama, kategori, favori ve istek listesi düğmeleri, hover'da OYNA
+
+**Oyun deneyimi**
+
+- Oyun detay penceresi: büyük görsel, açıklama, etiketler, kayıtlı süre, ilk/son oynanma, başlatma sayısı
+- Mevcut iframe oynatıcı korunur: geri, yenile, tam ekran (F), favori, istek listesi, yeni sekmede aç
+- Oyun süresi oynatıcı açıkken otomatik kaydedilir
+
+**Oyuncu sistemleri (tamamı LocalStorage, sunucu gerekmez)**
+
+- **Profil:** ad, 8 yerleşik avatardan seçim, seviye, XP çubuğu
+- **Başarımlar:** otomatik açılır, XP verir, kilitli/açık durumları ve ilerleme çubuğu gösterilir
+- **İstek Listesi:** favorilerden ayrı, kendi anahtarında saklanır
+- **İstatistikler:** toplam oyun, oynanan oyun, toplam süre, en çok oynanan, favori oyun, başarım yüzdesi, süre dağılımı grafiği
+- **Bildirim merkezi:** başarım, seviye atlama, favori/istek listesi, günün oyunu değişimi
+- **Ayarlar:** tema (Koyu / Gece / Füme), vurgu rengi (Pembe / Altın / Nötr), ızgara yoğunluğu, hareketi azaltma, profili sıfırlama ve yerel verileri temizleme (onaylı)
+
+**Gezinme**
+
+- Epic Launcher tarzı kabuk: solda sabit kenar menü (Mağaza, Kütüphane, Favoriler, Son Oynananlar, İstek Listesi + "Hızlı Başlat" + Profil, Başarımlar, İstatistikler, Ayarlar), üstte arama + sekmeler + bildirim/hesap
+- Kütüphane kartları: solda kapak, sağda oyuna göre tonlanan panel, etiketler, "Toplam oynanma" ve yuvarlak ▶ butonu; başlık satırında sıralama + ızgara/liste geçişi
+- Klavye: `/` arama, `Esc` kapat, oynatıcıda `F` tam ekran, kartlarda Enter/Space
+- 1920x1080 → mobil dahil tüm ekran boyutları (kenar menü mobilde çekmeceye dönüşür), `prefers-reduced-motion` desteği
 
 ### Tarayıcıda saklanan veriler (localStorage)
 
@@ -20,7 +43,17 @@ Oyunu klasöre at → tool siteyi otomatik günceller. Kod bilmene gerek yok.
 | `emirix.favorites` | Favori oyun id'leri |
 | `emirix.recent`     | Son oynananlar: `[{ id, at }]` |
 | `emirix.plays`      | Oyun başına oynanma sayısı |
-| `emirix.tab`        | En son açık sekme |
+| `emirix.tab`        | En son açık görünüm |
+| `emirix.v2.wishlist` | İstek listesi oyun id'leri |
+| `emirix.v2.profile` | `{ name, avatar, since, level }` |
+| `emirix.v2.achievements` | Açılan başarımlar: `{ id: tarih }` |
+| `emirix.v2.playtime` | Oyun başına `{ seconds, first, last, launches }` |
+| `emirix.v2.settings` | `{ theme, accent, density, reduceMotion }` |
+| `emirix.v2.notifications` | Bildirim listesi |
+| `emirix.v2.daily`   | Günün oyunu: `{ date, gameId }` |
+| `emirix.v2.sort`    | Seçili sıralama |
+
+> Mevcut anahtarlar (`emirix.favorites`, `emirix.recent`, `emirix.plays`, `emirix.tab`) aynen korunur; eski kayıtlar yeni arayüzde çalışmaya devam eder.
 
 ---
 

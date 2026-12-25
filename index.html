@@ -1,110 +1,594 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" data-theme="dark" data-accent="pink" data-density="comfortable" data-motion="normal" data-layout="grid">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#070a13" />
-  <title>Emirix Game Hub</title>
-  <meta name="description" content="Emirix Game Hub — kendi oyun koleksiyonun. Favoriler, son oynananlar ve tüm oyunlar." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%235b8cff'/%3E%3Ctext x='12' y='17' font-size='13' text-anchor='middle'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0C0C0F" />
+  <title>EMIRIX GAME HUB | PC Oyun Kütüphanesi</title>
+  <meta name="description" content="EMIRIX GAME HUB — PC oyun kütüphanesi. Oyunlarını keşfet, favorilerine ekle, kaldığın yerden devam et." />
+  <meta name="author" content="Emirix" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="EMIRIX GAME HUB" />
+  <meta property="og:title" content="EMIRIX GAME HUB | PC Oyun Kütüphanesi" />
+  <meta property="og:description" content="PC oyun kütüphanesi. Keşfet, favorilerine ekle ve oynamaya devam et." />
+  <meta property="og:image" content="assets/logo.png" />
+
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="apple-touch-icon" href="assets/favicon.png" />
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
 
-  <!-- Hareketli arka plan -->
-  <div class="bg" aria-hidden="true">
-    <span class="blob b1"></span>
-    <span class="blob b2"></span>
-    <span class="blob b3"></span>
-    <canvas id="bgCanvas"></canvas>
-    <span class="grid-overlay"></span>
-    <span class="spotlight"></span>
-  </div>
+  <a class="skip-link" href="#main">İçeriğe geç</a>
 
-  <!-- Üst bar (aşağı inince gizlenir, yukarı çıkınca gelir) -->
-  <header class="navbar" id="navbar">
-    <div class="nav-inner">
-      <a class="brand" href="#" id="brandHome">
-        <span class="logo">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
-               stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/>
-            <path d="M7 10.5v3M5.5 12h3M15.5 11h.01M17.5 13h.01"/>
-          </svg>
-        </span>
-        <span class="brand-text"><b>Emirix</b><span>Game Hub</span></span>
+  <div class="shell">
+
+    <!-- ============ SOL MENÜ ============ -->
+    <aside class="sidebar" id="sidebar" aria-label="Kenar menü">
+
+      <a class="brand" id="brandHome" href="#" aria-label="EMIRIX GAME HUB — Mağaza">
+        <img class="brand-logo" src="assets/logo.png" alt="EMIRIX GAME HUB" />
+        <span class="brand-text">EMIRIX<em>GAME HUB</em></span>
       </a>
 
-      <nav class="tabs" id="tabs" role="tablist">
-        <button class="tab" data-tab="recent" role="tab">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-               stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
-          <span>Son Oynadıkların</span><em data-count="recent">0</em>
+      <nav class="side-nav" aria-label="Ana gezinme">
+        <button class="side-item" type="button" data-view="discover">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 8.4V6.2A1.6 1.6 0 0 1 5.6 4.6h12.8A1.6 1.6 0 0 1 20 6.2v2.2" />
+            <path d="M4 8.4h16l1 9.4a1.6 1.6 0 0 1-1.6 1.8H4.6A1.6 1.6 0 0 1 3 17.8z" />
+            <path d="M9 12.4v.6a3 3 0 0 0 6 0v-.6" />
+          </svg>
+          <span>Mağaza</span>
         </button>
-        <button class="tab active" data-tab="all" role="tab">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-               stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
-          <span>Tüm Oyunlar</span><em data-count="all">0</em>
+
+        <button class="side-item" type="button" data-view="library">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <rect x="3.4" y="3.4" width="7.2" height="7.2" rx="1.4" />
+            <rect x="13.4" y="3.4" width="7.2" height="7.2" rx="1.4" />
+            <rect x="3.4" y="13.4" width="7.2" height="7.2" rx="1.4" />
+            <rect x="13.4" y="13.4" width="7.2" height="7.2" rx="1.4" />
+          </svg>
+          <span>Kütüphane</span>
+          <em data-count="library"></em>
         </button>
-        <button class="tab" data-tab="favorites" role="tab">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-               stroke-linejoin="round"><path d="M12 3.6l2.55 5.17 5.7.83-4.13 4.02.98 5.68L12 16.62 6.9 19.3l.98-5.68L3.75 9.6l5.7-.83z"/></svg>
-          <span>Favorilerin</span><em data-count="favorites">0</em>
+
+        <button class="side-item" type="button" data-view="favorites">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20.3l-1.35-1.24C5.5 14.6 2.2 11.6 2.2 7.9 2.2 5 4.5 2.6 7.4 2.6c1.6 0 3.2.76 4.6 2.2 1.4-1.44 3-2.2 4.6-2.2 2.9 0 5.2 2.4 5.2 5.3 0 3.7-3.3 6.7-8.45 11.16L12 20.3z" />
+          </svg>
+          <span>Favoriler</span>
+          <em data-count="favorites"></em>
+        </button>
+
+        <button class="side-item" type="button" data-view="recent">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.4" /><path d="M12 7.4V12l3.1 1.9" />
+          </svg>
+          <span>Son Oynananlar</span>
+          <em data-count="recent"></em>
+        </button>
+
+        <button class="side-item" type="button" data-view="wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 4h10a1.4 1.4 0 0 1 1.4 1.4V20l-6.4-3.4L5.6 20V5.4A1.4 1.4 0 0 1 7 4z" />
+          </svg>
+          <span>İstek Listesi</span>
         </button>
       </nav>
 
-      <label class="search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-             stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.4-3.4"/></svg>
-        <input id="search" type="text" placeholder="Oyun ara..." autocomplete="off" />
-        <button type="button" class="search-clear hidden" id="searchClear" aria-label="Temizle">✕</button>
-      </label>
-    </div>
-  </header>
+      <section class="side-quick" id="quickBox" hidden>
+        <h3>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 19l2.6-6.4L14 6.2l3.8 3.8-6.4 6.4z" /><path d="M14.6 5.6l3.8 3.8" /><path d="M8 16l-3 .6.6-3" />
+          </svg>
+          Hızlı Başlat
+        </h3>
+        <div class="quick-list" id="quickList"></div>
+        <button class="side-more" type="button" data-view="library">Tüm oyunları gör</button>
+      </section>
 
-  <main class="page">
-    <div class="view-head">
-      <h1 id="viewTitle">Tüm Oyunlar</h1>
-      <p id="viewSub"></p>
-    </div>
+      <nav class="side-nav side-foot" aria-label="Oyuncu">
+        <button class="side-item" type="button" data-view="profile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8.6" r="3.8" /><path d="M4.6 20c1-3.6 3.9-5.4 7.4-5.4s6.4 1.8 7.4 5.4" />
+          </svg>
+          <span>Profil</span>
+        </button>
 
-    <div class="filters" id="filters"></div>
-    <div class="grid" id="grid"></div>
-    <div class="empty hidden" id="empty"></div>
-  </main>
+        <button class="side-item" type="button" data-view="achievements">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 4h10v4.2a5 5 0 0 1-10 0z" /><path d="M7 5.6H4.4v2.2a3 3 0 0 0 2.8 2.9" />
+            <path d="M17 5.6h2.6v2.2a3 3 0 0 1-2.8 2.9" /><path d="M12 13.2V16.6" /><path d="M8.6 20h6.8" />
+          </svg>
+          <span>Başarımlar</span>
+        </button>
 
-  <footer class="site-footer">
-    <p><b>Emirix Game Hub</b> · oyun ekle: <code>games/</code> klasörüne at → <code>npm run build</code></p>
-    <p>Yeni oyun: <code>npm run new -- "Oyun Adı"</code> · Çalıştır: <code>npm run dev</code></p>
-  </footer>
+        <button class="side-item" type="button" data-view="stats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="M4.6 19.4V10" /><path d="M9.8 19.4V5.4" /><path d="M15 19.4v-7" /><path d="M20.2 19.4V8.6" />
+          </svg>
+          <span>İstatistikler</span>
+        </button>
 
-  <!-- Oyun oynatıcı -->
-  <div class="player hidden" id="player">
-    <div class="player-bar">
-      <button class="pbtn" id="pBack">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-        Geri
-      </button>
-      <div class="player-title">
-        <span id="pTitle"></span>
-        <small id="pMeta"></small>
-      </div>
-      <button class="pbtn icon" id="pFav" title="Favorilere ekle / çıkar">
-        <svg viewBox="0 0 24 24"><path d="M12 20.3l-1.4-1.3C5.4 14.4 2 11.4 2 7.6 2 4.6 4.5 2 7.6 2c1.7 0 3.3.8 4.4 2.1C13.1 2.8 14.7 2 16.4 2 19.5 2 22 4.6 22 7.6c0 3.8-3.4 6.8-8.6 11.4L12 20.3z"/></svg>
-      </button>
-      <button class="pbtn icon" id="pReload" title="Yenile">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
-             stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.2h-4.2"/></svg>
-      </button>
-      <a class="pbtn accent" id="pOpen" href="#" target="_blank" rel="noopener">Tam ekran</a>
-    </div>
-    <div class="player-stage">
-      <iframe id="pFrame" src="about:blank" allow="fullscreen; gamepad; autoplay; clipboard-write"></iframe>
+        <button class="side-item" type="button" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" />
+            <path d="M19.2 14.4a1.4 1.4 0 0 0 .28 1.54l.05.05a1.7 1.7 0 1 1-2.4 2.4l-.05-.05a1.4 1.4 0 0 0-1.54-.28 1.4 1.4 0 0 0-.85 1.28V19.6a1.7 1.7 0 1 1-3.4 0v-.08a1.4 1.4 0 0 0-.92-1.28 1.4 1.4 0 0 0-1.54.28l-.05.05a1.7 1.7 0 1 1-2.4-2.4l.05-.05a1.4 1.4 0 0 0 .28-1.54 1.4 1.4 0 0 0-1.28-.85H4.4a1.7 1.7 0 1 1 0-3.4h.08a1.4 1.4 0 0 0 1.28-.92 1.4 1.4 0 0 0-.28-1.54l-.05-.05a1.7 1.7 0 1 1 2.4-2.4l.05.05a1.4 1.4 0 0 0 1.54.28h.07a1.4 1.4 0 0 0 .85-1.28V4.4a1.7 1.7 0 1 1 3.4 0v.08a1.4 1.4 0 0 0 .85 1.28 1.4 1.4 0 0 0 1.54-.28l.05-.05a1.7 1.7 0 1 1 2.4 2.4l-.05.05a1.4 1.4 0 0 0-.28 1.54v.07a1.4 1.4 0 0 0 1.28.85h.08a1.7 1.7 0 1 1 0 3.4h-.08a1.4 1.4 0 0 0-1.28.85z" />
+          </svg>
+          <span>Ayarlar</span>
+        </button>
+      </nav>
+    </aside>
+
+    <div class="side-backdrop" id="sideBackdrop" hidden></div>
+
+    <!-- ============ SAĞ TARAF ============ -->
+    <div class="shell-main">
+
+      <header class="navbar" id="navbar">
+        <div class="nav-inner">
+
+          <form class="nav-search" id="searchForm" role="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.8" /><path d="M20 20l-3.6-3.6" />
+            </svg>
+            <input id="search" type="text" placeholder="Ara" autocomplete="off" spellcheck="false" aria-label="Oyun ara" />
+            <button class="search-clear" id="searchClear" type="button" aria-label="Aramayı temizle" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+          </form>
+
+          <nav class="nav-main" id="navMain" aria-label="Sekmeler">
+            <button class="nav-item" type="button" data-view="discover">Keşfet</button>
+            <button class="nav-item" type="button" data-view="library">Kütüphane</button>
+            <button class="nav-item" type="button" data-view="favorites">Favoriler</button>
+            <button class="nav-item" type="button" data-view="recent">Son Oynananlar</button>
+          </nav>
+
+          <div class="nav-side">
+            <button class="nav-icon" id="bellBtn" type="button" aria-label="Bildirimler" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M18 15.6V10a6 6 0 1 0-12 0v5.6L4.4 18h15.2z" /><path d="M10 21h4" />
+              </svg>
+              <span class="nav-badge" id="bellBadge" hidden>0</span>
+            </button>
+
+            <button class="nav-profile" id="profileBtn" type="button" aria-label="Hesap menüsü" aria-expanded="false">
+              <span class="avatar-slot" id="navAvatar"></span>
+              <span class="nav-level" id="navLevel">1</span>
+            </button>
+
+            <button class="nav-burger" id="navBurger" type="button" aria-label="Menü" aria-expanded="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="panel" id="notifPanel" hidden>
+            <div class="panel-head">
+              <strong>Bildirimler</strong>
+              <button class="link-btn" id="notifMarkAll" type="button">Tümünü okundu say</button>
+            </div>
+            <div class="panel-list" id="notifList"></div>
+            <p class="panel-empty" id="notifEmpty" hidden>Henüz bildirim yok.</p>
+          </div>
+
+          <div class="panel panel-account" id="profileMenu" hidden>
+            <div class="panel-user">
+              <span class="avatar-slot" id="menuAvatar"></span>
+              <div>
+                <strong id="menuName">Oyuncu</strong>
+                <small id="menuLevel">Seviye 1</small>
+              </div>
+            </div>
+            <div class="panel-links">
+              <button type="button" data-view="profile">Profil</button>
+              <button type="button" data-view="achievements">Başarımlar</button>
+              <button type="button" data-view="wishlist">İstek Listesi</button>
+              <button type="button" data-view="stats">İstatistikler</button>
+              <button type="button" data-view="settings">Ayarlar</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="main">
+        <!-- ============ MAĞAZA / KEŞFET ============ -->
+        <section class="view" id="view-discover" data-view="discover">
+
+          <div class="hero" id="hero" aria-label="Öne çıkan oyunlar">
+            <div class="hero-stage" id="heroStage"></div>
+            <button class="hero-nav prev" id="heroPrev" type="button" aria-label="Önceki oyun">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7" /></svg>
+            </button>
+            <button class="hero-nav next" id="heroNext" type="button" aria-label="Sonraki oyun">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+            </button>
+            <div class="hero-dots" id="heroDots" role="tablist" aria-label="Öne çıkan oyunlar"></div>
+          </div>
+
+          <section class="section" id="dailySection" hidden>
+            <div class="lib-head">
+              <div class="lib-title">Günün Oyunu</div>
+            </div>
+            <article class="daily" id="dailyCard"></article>
+          </section>
+
+          <section class="section" id="continueSection" hidden>
+            <div class="lib-head">
+              <div class="lib-title">Devam Et</div>
+              <span class="lib-sub-inline">En son oynadığın oyunlar</span>
+            </div>
+            <div class="row-scroll" id="continueRow"></div>
+          </section>
+
+          <div id="slotDiscover">
+
+            <!-- ============ TÜM OYUNLAR ============ -->
+            <section class="collection" id="collection">
+              <div class="lib-head">
+                <div class="lib-title" id="collectionTitle">Tüm Oyunlar</div>
+                <span class="lib-count" id="collectionCount">(0)</span>
+
+                <label class="lib-sort">
+                  <span>Sırala</span>
+                  <span class="select-wrap">
+                    <select class="select" id="sortSelect" aria-label="Sıralama">
+                      <option value="default">Önerilen</option>
+                      <option value="az">İsim A → Z</option>
+                      <option value="za">İsim Z → A</option>
+                      <option value="newest">En yeni</option>
+                      <option value="played">En çok oynanan</option>
+                    </select>
+                  </span>
+                </label>
+
+                <div class="lib-views" id="viewToggle" role="group" aria-label="Görünüm">
+                  <button type="button" data-layout="grid" aria-label="Izgara görünümü" title="Izgara görünümü">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <rect x="3.6" y="3.6" width="7" height="7" rx="1.2" />
+                      <rect x="13.4" y="3.6" width="7" height="7" rx="1.2" />
+                      <rect x="3.6" y="13.4" width="7" height="7" rx="1.2" />
+                      <rect x="13.4" y="13.4" width="7" height="7" rx="1.2" />
+                    </svg>
+                  </button>
+                  <button type="button" data-layout="list" aria-label="Liste görünümü" title="Liste görünümü">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                      <path d="M4 6.4h16M4 12h16M4 17.6h16" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <p class="lib-sub" id="collectionSub"></p>
+              <div class="cats" id="categoryTabs" role="tablist" aria-label="Kategoriler"></div>
+
+              <div class="grid" id="grid"></div>
+              <div class="empty" id="empty" hidden></div>
+            </section>
+
+          </div>
+        </section>
+
+        <!-- ============ KÜTÜPHANE ============ -->
+        <section class="view" id="view-library" data-view="library" hidden>
+          <div id="slotLibrary"></div>
+        </section>
+        <!-- ============ FAVORİLER ============ -->
+        <section class="view" id="view-favorites" data-view="favorites" hidden>
+          <div class="lib-head">
+            <div class="lib-title">Favoriler</div>
+            <span class="lib-count" id="favCount">(0)</span>
+          </div>
+          <p class="lib-sub" id="favSub"></p>
+          <div class="grid" id="gridFavorites"></div>
+          <div class="empty" id="emptyFavorites" hidden></div>
+        </section>
+
+        <!-- ============ SON OYNANANLAR ============ -->
+        <section class="view" id="view-recent" data-view="recent" hidden>
+          <div class="lib-head">
+            <div class="lib-title">Son Oynananlar</div>
+            <span class="lib-count" id="recentCount">(0)</span>
+          </div>
+          <p class="lib-sub" id="recentSub"></p>
+          <div class="grid" id="gridRecent"></div>
+          <div class="empty" id="emptyRecent" hidden></div>
+        </section>
+
+        <!-- ============ İSTEK LİSTESİ ============ -->
+        <section class="view" id="view-wishlist" data-view="wishlist" hidden>
+          <div class="lib-head">
+            <div class="lib-title">İstek Listesi</div>
+            <span class="lib-count" id="wishCount">(0)</span>
+          </div>
+          <p class="lib-sub" id="wishSub"></p>
+          <div class="grid" id="gridWishlist"></div>
+          <div class="empty" id="emptyWishlist" hidden></div>
+        </section>
+
+        <!-- ============ ARAMA ============ -->
+        <section class="view" id="view-search" data-view="search" hidden>
+          <div class="lib-head">
+            <div class="lib-title" id="searchTitle">Arama</div>
+            <span class="lib-count" id="searchCount">(0)</span>
+          </div>
+          <p class="lib-sub" id="searchSub"></p>
+          <div class="grid" id="gridSearch"></div>
+          <div class="empty" id="emptySearch" hidden></div>
+        </section>
+        <!-- ============ PROFİL ============ -->
+        <section class="view" id="view-profile" data-view="profile" hidden>
+          <div class="lib-head">
+            <div class="lib-title">Profil</div>
+          </div>
+          <div class="profile-hero" id="profileHero"></div>
+          <section class="section">
+            <div class="lib-head"><div class="lib-title">Profil Adı</div></div>
+            <div class="name-row">
+              <input class="text-input" id="profileName" type="text" maxlength="24" placeholder="Oyuncu adı" aria-label="Profil adı" />
+              <button class="btn btn-primary" id="profileSave" type="button">Kaydet</button>
+            </div>
+          </section>
+          <section class="section">
+            <div class="lib-head"><div class="lib-title">Avatar Seç</div></div>
+            <div class="avatar-picker" id="avatarPicker"></div>
+          </section>
+        </section>
+
+        <!-- ============ BAŞARIMLAR ============ -->
+        <section class="view" id="view-achievements" data-view="achievements" hidden>
+          <div class="lib-head">
+            <div class="lib-title">Başarımlar</div>
+          </div>
+          <p class="lib-sub" id="achSub"></p>
+          <div class="ach-progress" id="achProgress"></div>
+          <div class="ach-list" id="achList"></div>
+        </section>
+
+        <!-- ============ İSTATİSTİKLER ============ -->
+        <section class="view" id="view-stats" data-view="stats" hidden>
+          <div class="lib-head">
+            <div class="lib-title">İstatistikler</div>
+            <span class="lib-sub-inline">Yalnızca kayıtlı oyun verilerin gösterilir.</span>
+          </div>
+          <div class="stat-cards" id="statCards"></div>
+          <section class="section">
+            <div class="lib-head"><div class="lib-title">Oyun Süresi Dağılımı</div></div>
+            <div class="chart" id="playChart"></div>
+          </section>
+          <section class="section">
+            <div class="lib-head"><div class="lib-title">Son Oynananlar</div></div>
+            <div class="row-scroll" id="statsRecent"></div>
+          </section>
+        </section>
+        <!-- ============ AYARLAR ============ -->
+        <section class="view" id="view-settings" data-view="settings" hidden>
+          <div class="lib-head">
+            <div class="lib-title">Ayarlar</div>
+            <span class="lib-sub-inline">Görünüm tercihleri ve yerel veri yönetimi</span>
+          </div>
+
+          <section class="setting-group">
+            <h2 class="setting-title">Görünüm</h2>
+
+            <div class="setting-row">
+              <div>
+                <strong>Tema</strong>
+                <p>Koyu yüzey tonunu seç.</p>
+              </div>
+              <div class="segmented" id="themeSeg" role="group" aria-label="Tema">
+                <button type="button" data-theme-opt="dark">Koyu</button>
+                <button type="button" data-theme-opt="midnight">Gece</button>
+                <button type="button" data-theme-opt="slate">Füme</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Vurgu Rengi</strong>
+                <p>Yalnızca seçili öğelerde kullanılır.</p>
+              </div>
+              <div class="segmented swatches" id="accentSeg" role="group" aria-label="Vurgu rengi">
+                <button type="button" data-accent-opt="pink"><i style="background:#F0487F"></i>Pembe</button>
+                <button type="button" data-accent-opt="gold"><i style="background:#E0A45C"></i>Altın</button>
+                <button type="button" data-accent-opt="neutral"><i style="background:#E6E6EC"></i>Nötr</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Oyun Izgarası</strong>
+                <p>Kart boyutunu ve boşlukları ayarla.</p>
+              </div>
+              <div class="segmented" id="densitySeg" role="group" aria-label="Izgara yoğunluğu">
+                <button type="button" data-density-opt="comfortable">Rahat</button>
+                <button type="button" data-density-opt="compact">Kompakt</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Hareketi Azalt</strong>
+                <p>Animasyon ve geçişleri kısıtlar.</p>
+              </div>
+              <button class="switch" id="motionSwitch" type="button" role="switch" aria-checked="false" aria-label="Hareketi azalt">
+                <i></i>
+              </button>
+            </div>
+          </section>
+
+          <section class="setting-group">
+            <h2 class="setting-title">Yerel Veri</h2>
+
+            <div class="setting-row">
+              <div>
+                <strong>Profili Sıfırla</strong>
+                <p>Ad, avatar ve seviye kaydı başlangıç durumuna döner.</p>
+              </div>
+              <button class="btn btn-ghost" id="resetProfile" type="button">Sıfırla</button>
+            </div>
+
+            <div class="setting-row">
+              <div>
+                <strong>Yerel Verileri Temizle</strong>
+                <p>Favoriler, istek listesi, süre kayıtları, başarımlar ve bildirimler silinir.</p>
+              </div>
+              <button class="btn btn-danger" id="clearData" type="button">Temizle</button>
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <!-- ============ ALT BİLGİ ============ -->
+      <footer class="site-footer">
+        <div class="footer-inner">
+          <div class="footer-brand">
+            <img class="footer-logo" src="assets/logo.png" alt="EMIRIX GAME HUB" />
+            <div>
+              <strong>EMIRIX GAME HUB</strong>
+              <p>PC oyun kütüphanesi. Oyunlarını tek bir yerde keşfet, favorilerine ekle ve kaldığın yerden devam et.</p>
+            </div>
+          </div>
+
+          <nav class="footer-col" aria-label="Keşfet bağlantıları">
+            <span class="footer-h">Mağaza</span>
+            <button type="button" data-view="discover">Keşfet</button>
+            <button type="button" data-view="library">Kütüphane</button>
+            <button type="button" data-view="favorites">Favoriler</button>
+            <button type="button" data-view="recent">Son Oynananlar</button>
+          </nav>
+
+          <nav class="footer-col" aria-label="Oyuncu bağlantıları">
+            <span class="footer-h">Oyuncu</span>
+            <button type="button" data-view="profile">Profil</button>
+            <button type="button" data-view="achievements">Başarımlar</button>
+            <button type="button" data-view="wishlist">İstek Listesi</button>
+            <button type="button" data-view="settings">Ayarlar</button>
+          </nav>
+        </div>
+
+        <div class="footer-bottom">
+          <span>© <span id="year">2026</span> EMIRIX GAME HUB — Tüm hakları saklıdır.</span>
+          <span><b id="footerCount">0</b> oyun · <b id="footerFav">0</b> favori</span>
+        </div>
+      </footer>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <!-- ============ OYUN DETAY ============ -->
+  <div class="modal" id="detailModal" hidden>
+    <div class="modal-backdrop" data-close="detail"></div>
+    <div class="modal-card detail-card" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <button class="modal-close" id="detailClose" type="button" aria-label="Kapat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+
+      <div class="detail-art" id="detailArt"></div>
+
+      <div class="detail-body">
+        <div class="detail-main">
+          <span class="detail-kicker" id="detailKicker"></span>
+          <h2 class="detail-title" id="detailTitle"></h2>
+          <p class="detail-desc" id="detailDesc"></p>
+          <div class="detail-tags" id="detailTags"></div>
+        </div>
+
+        <aside class="detail-side">
+          <button class="btn btn-primary btn-block" id="detailPlay" type="button">OYNA</button>
+          <button class="btn btn-ghost btn-block" id="detailFav" type="button">Favorilere ekle</button>
+          <button class="btn btn-ghost btn-block" id="detailWish" type="button">İstek listesine ekle</button>
+          <dl class="detail-meta" id="detailMeta"></dl>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ ONAY ============ -->
+  <div class="modal" id="confirmModal" hidden>
+    <div class="modal-backdrop" data-close="confirm"></div>
+    <div class="modal-card confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <h2 class="confirm-title" id="confirmTitle"></h2>
+      <p class="confirm-text" id="confirmText"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" id="confirmCancel" type="button">Vazgeç</button>
+        <button class="btn btn-danger" id="confirmOk" type="button">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ OYUN OYNATICI ============ -->
+  <div class="player" id="player" hidden role="dialog" aria-modal="true" aria-label="Oyun oynatıcı">
+    <div class="player-bar">
+      <button class="pbtn" id="pBack" type="button" title="Geri (Esc)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7" /></svg>
+        <span>Geri</span>
+      </button>
+
+      <div class="player-title">
+        <strong id="pTitle"></strong>
+        <small id="pMeta"></small>
+      </div>
+
+      <div class="player-tools">
+        <button class="pbtn icon" id="pFav" type="button" title="Favorilere ekle" aria-label="Favorilere ekle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20.3l-1.35-1.24C5.5 14.6 2.2 11.6 2.2 7.9 2.2 5 4.5 2.6 7.4 2.6c1.6 0 3.2.76 4.6 2.2 1.4-1.44 3-2.2 4.6-2.2 2.9 0 5.2 2.4 5.2 5.3 0 3.7-3.3 6.7-8.45 11.16L12 20.3z" />
+          </svg>
+        </button>
+
+        <button class="pbtn icon" id="pWish" type="button" title="İstek listesine ekle" aria-label="İstek listesine ekle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 4h10a1.4 1.4 0 0 1 1.4 1.4V20l-6.4-3.4L5.6 20V5.4A1.4 1.4 0 0 1 7 4z" />
+          </svg>
+        </button>
+
+        <button class="pbtn icon" id="pReload" type="button" title="Yenile" aria-label="Oyunu yenile">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.4-5.7" /><path d="M20 4.2v4.4h-4.4" />
+          </svg>
+        </button>
+
+        <button class="pbtn icon" id="pFull" type="button" title="Tam ekran (F)" aria-label="Tam ekran">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9.2V5.6A1.6 1.6 0 0 1 5.6 4h3.6" />
+            <path d="M20 9.2V5.6A1.6 1.6 0 0 0 18.4 4h-3.6" />
+            <path d="M4 14.8v3.6A1.6 1.6 0 0 0 5.6 20h3.6" />
+            <path d="M20 14.8v3.6A1.6 1.6 0 0 1 18.4 20h-3.6" />
+          </svg>
+        </button>
+
+        <a class="pbtn" id="pOpen" href="#" target="_blank" rel="noopener" title="Yeni sekmede aç">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.4 4H20v5.6" /><path d="M20 4l-8.4 8.4" />
+            <path d="M18.4 14v4.4A1.6 1.6 0 0 1 16.8 20H5.6A1.6 1.6 0 0 1 4 18.4V7.2a1.6 1.6 0 0 1 1.6-1.6H10" />
+          </svg>
+          <span>Yeni sekme</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="player-stage">
+      <iframe id="pFrame" src="about:blank" title="Oyun alanı"
+              allow="fullscreen; gamepad; autoplay; clipboard-write"></iframe>
+      <div class="player-loading" id="pLoading">
+        <img src="assets/logo.png" alt="EMIRIX GAME HUB" />
+        <span>Oyun yükleniyor</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ BİLDİRİM KABUKLARI ============ -->
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+  <!-- ============ AÇILIŞ EKRANI ============ -->
+  <div class="boot" id="boot">
+    <img src="assets/logo.png" alt="EMIRIX GAME HUB" />
+    <span>EMIRIX GAME HUB</span>
+  </div>
 
   <script src="assets/app.js"></script>
 </body>
