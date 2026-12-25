@@ -3,65 +3,108 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Emirix Game Hub 🎮</title>
-  <meta name="description" content="Emirix Game Hub - Tarayıcıda oynanan oyun koleksiyonu." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='78' font-size='80'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#070a13" />
+  <title>Emirix Game Hub</title>
+  <meta name="description" content="Emirix Game Hub — kendi oyun koleksiyonun. Favoriler, son oynananlar ve tüm oyunlar." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%235b8cff'/%3E%3Ctext x='12' y='17' font-size='13' text-anchor='middle'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="assets/style.css" />
 </head>
 <body>
 
-  <!-- Üst bar -->
-  <header class="topbar">
-    <div class="brand">
-      <div class="logo">🎮</div>
-      <div>
-        <div class="title">Emirix <b>Game Hub</b></div>
-        <div class="sub">Kendi oyun koleksiyonun</div>
-      </div>
+  <!-- Hareketli arka plan -->
+  <div class="bg" aria-hidden="true">
+    <span class="blob b1"></span>
+    <span class="blob b2"></span>
+    <span class="blob b3"></span>
+    <canvas id="bgCanvas"></canvas>
+    <span class="grid-overlay"></span>
+    <span class="spotlight"></span>
+  </div>
+
+  <!-- Üst bar (aşağı inince gizlenir, yukarı çıkınca gelir) -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="#" id="brandHome">
+        <span class="logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="6.5" width="19" height="11" rx="5.5"/>
+            <path d="M7 10.5v3M5.5 12h3M15.5 11h.01M17.5 13h.01"/>
+          </svg>
+        </span>
+        <span class="brand-text"><b>Emirix</b><span>Game Hub</span></span>
+      </a>
+
+      <nav class="tabs" id="tabs" role="tablist">
+        <button class="tab" data-tab="recent" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+          <span>Son Oynadıkların</span><em data-count="recent">0</em>
+        </button>
+        <button class="tab active" data-tab="all" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>
+          <span>Tüm Oyunlar</span><em data-count="all">0</em>
+        </button>
+        <button class="tab" data-tab="favorites" role="tab">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linejoin="round"><path d="M12 3.6l2.55 5.17 5.7.83-4.13 4.02.98 5.68L12 16.62 6.9 19.3l.98-5.68L3.75 9.6l5.7-.83z"/></svg>
+          <span>Favorilerin</span><em data-count="favorites">0</em>
+        </button>
+      </nav>
+
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.4-3.4"/></svg>
+        <input id="search" type="text" placeholder="Oyun ara..." autocomplete="off" />
+        <button type="button" class="search-clear hidden" id="searchClear" aria-label="Temizle">✕</button>
+      </label>
     </div>
-    <div class="spacer"></div>
-    <div class="stat"><b id="statGames">0</b><span>Oyun</span></div>
-    <div class="stat"><b id="statFeatured">0</b><span>Öne Çıkan</span></div>
-    <div class="stat"><b id="statTags">0</b><span>Kategori</span></div>
   </header>
 
-  <!-- Karşılama -->
-  <section class="hero">
-    <h1>Oyna, eğlen, <span class="grad">keşfet.</span></h1>
-    <p>Tüm oyunlar tek yerde. Aşağıdan bir oyun seç, anında tarayıcıda oynansın — kurulum yok, indirme yok.</p>
-  </section>
+  <main class="page">
+    <div class="view-head">
+      <h1 id="viewTitle">Tüm Oyunlar</h1>
+      <p id="viewSub"></p>
+    </div>
 
-  <!-- Araç çubuğu -->
-  <div class="toolbar">
-    <label class="search">
-      <span>🔍</span>
-      <input id="search" type="text" placeholder="Oyun ara... (isim, açıklama, etiket)" autocomplete="off" />
-    </label>
-    <div class="tags" id="tags"></div>
-  </div>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="grid"></div>
+    <div class="empty hidden" id="empty"></div>
+  </main>
 
-  <!-- Oyun ızgarası -->
-  <main id="grid" class="grid"></main>
-
-  <!-- Boş durum -->
-  <div id="empty" class="empty hidden"></div>
+  <footer class="site-footer">
+    <p><b>Emirix Game Hub</b> · oyun ekle: <code>games/</code> klasörüne at → <code>npm run build</code></p>
+    <p>Yeni oyun: <code>npm run new -- "Oyun Adı"</code> · Çalıştır: <code>npm run dev</code></p>
+  </footer>
 
   <!-- Oyun oynatıcı -->
-  <div id="player" class="player hidden">
-    <div class="player-top">
-      <button id="pBack">← Geri</button>
-      <span id="pTitle"></span>
-      <div class="spacer"></div>
-      <a id="pOpen" href="#" target="_blank" rel="noopener">Tam ekran ↗</a>
+  <div class="player hidden" id="player">
+    <div class="player-bar">
+      <button class="pbtn" id="pBack">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        Geri
+      </button>
+      <div class="player-title">
+        <span id="pTitle"></span>
+        <small id="pMeta"></small>
+      </div>
+      <button class="pbtn icon" id="pFav" title="Favorilere ekle / çıkar">
+        <svg viewBox="0 0 24 24"><path d="M12 20.3l-1.4-1.3C5.4 14.4 2 11.4 2 7.6 2 4.6 4.5 2 7.6 2c1.7 0 3.3.8 4.4 2.1C13.1 2.8 14.7 2 16.4 2 19.5 2 22 4.6 22 7.6c0 3.8-3.4 6.8-8.6 11.4L12 20.3z"/></svg>
+      </button>
+      <button class="pbtn icon" id="pReload" title="Yenile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+             stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4.2h-4.2"/></svg>
+      </button>
+      <a class="pbtn accent" id="pOpen" href="#" target="_blank" rel="noopener">Tam ekran</a>
     </div>
-    <iframe id="pFrame" src="about:blank" allow="fullscreen; gamepad; autoplay"></iframe>
+    <div class="player-stage">
+      <iframe id="pFrame" src="about:blank" allow="fullscreen; gamepad; autoplay; clipboard-write"></iframe>
+    </div>
   </div>
 
-  <!-- Alt bilgi -->
-  <footer>
-    <p><strong>Emirix Game Hub</strong> · Oyun eklemek için <code>games/</code> klasörüne at, sonra <code>npm run build</code> çalıştır.</p>
-    <p style="margin-top:8px">Yeni oyun şablonu: <code>npm run new -- "Oyun Adı"</code> · Yayın modu: <code>npm run dev</code></p>
-  </footer>
+  <div class="toast" id="toast"></div>
 
   <script src="assets/app.js"></script>
 </body>

@@ -3,6 +3,25 @@
 Kendi tarayıcı oyunlarını tek bir şık sitede topladığın yer.
 Oyunu klasöre at → tool siteyi otomatik günceller. Kod bilmene gerek yok.
 
+## ✨ Özellikler
+
+- **3 sekme:** 🕑 Son Oynadıkların · 🎮 Tüm Oyunlar · ⭐ Favorilerin
+- **Kayan üst bar:** Aşağı kaydırınca gizlenir, yukarı kaydırınca geri gelir
+- **Hareketli arka plan:** canvas parçacıkları + yüzen renk blob'ları + imleç ışığı
+- **LocalStorage kayıtları:** favoriler, son oynananlar (zamanlı), oynanma sayısı ve son açık sekme tarayıcıda saklanır
+- Favori kalbi, oynanma sayısı, "x dk önce" gibi detaylar, toast bildirimleri
+- Arama (isim/açıklama/etiket), etiket filtreleri, klavye ile gezinme (Enter ile aç, `/` ile ara, `Esc` ile çık)
+- Farklı ekran boyutları ve `prefers-reduced-motion` desteği
+
+### Tarayıcıda saklanan veriler (localStorage)
+
+| Anahtar | İçerik |
+|---------|--------|
+| `emirix.favorites` | Favori oyun id'leri |
+| `emirix.recent`     | Son oynananlar: `[{ id, at }]` |
+| `emirix.plays`      | Oyun başına oynanma sayısı |
+| `emirix.tab`        | En son açık sekme |
+
 ---
 
 ## ⚡ 3 Adımda Oyun Ekle

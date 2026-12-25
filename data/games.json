@@ -1,23 +1,21 @@
 {
   "siteName": "Emirix Game Hub",
-  "generatedAt": "2026-12-13T15:42:49.068Z",
+  "generatedAt": "2026-12-25T20:18:24.719Z",
   "count": 1,
   "games": [
     {
-      "id": "ornek-oyun",
-      "name": "Yılan Oyunu (Örnek)",
-      "description": "Ok tuşları veya WASD ile yılanı yönlendir, elmaları topla. Bu bir ÖRNEK oyundur, silip kendi oyunlarını koyabilirsin.",
+      "id": "dead-signal",
+      "name": "Dead Signal",
+      "description": "Buraya oyunun kisa aciklamasini yaz.",
       "tags": [
-        "arcade",
-        "klasik",
-        "retro"
+        "oyun"
       ],
-      "thumbnail": "",
-      "url": "games/_ornek-oyun/index.html",
-      "folder": "_ornek-oyun",
-      "order": 0,
-      "featured": true,
-      "addedAt": "2026-12-13T15:38:59.040Z"
+      "thumbnail": "games/dead-signal/cover.png",
+      "url": "games/dead-signal/index.html",
+      "folder": "dead-signal",
+      "order": 999,
+      "featured": false,
+      "addedAt": "2026-12-25T20:18:11.372Z"
     }
   ]
 }

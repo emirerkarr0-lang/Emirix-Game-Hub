@@ -1,0 +1,11 @@
+{
+  "name": "Dead Signal",
+  "description": "Buraya oyunun kisa aciklamasini yaz.",
+  "tags": [
+    "oyun"
+  ],
+  "entry": "index.html",
+  "thumbnail": "",
+  "order": 999,
+  "featured": false
+}
