@@ -41,6 +41,7 @@ function main() {
     tags: ["oyun"],
     entry: "index.html",
     thumbnail: "",
+    video: "",
     order: 999,
     featured: false
   }, null, 2), "utf8");

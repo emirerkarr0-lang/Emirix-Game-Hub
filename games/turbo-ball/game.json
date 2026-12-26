@@ -1,0 +1,12 @@
+{
+  "name": "Turbo Ball",
+  "description": "Yüksek hızlı araç fiziğini ve arcade futbol heyecanını fütüristik bir arenada birleştiren 3B spor oyunudur. Oyuncular; turbo itişler, havada manevralar ve çarpışma zamanlamalarıyla dev enerji topunu rakip kaleye göndermeye çalışır.",
+  "tags": [
+    "oyun"
+  ],
+  "entry": "index.html",
+  "thumbnail": "",
+  "video": "",
+  "order": 999,
+  "featured": false
+}

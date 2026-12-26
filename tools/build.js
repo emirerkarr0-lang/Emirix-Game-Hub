@@ -18,6 +18,8 @@ const INDEX_FILE = path.join(ROOT, "index.html");
 const HTML_NAMES = ["index.html", "game.html", "play.html", "main.html"];
 const IMG_EXT = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".avif", ".bmp"];
 const THUMB_NAMES = ["thumbnail", "cover", "thumb", "preview", "poster", "icon"];
+const VIDEO_EXT = [".mp4", ".webm", ".ogv", ".mov", ".m4v"];
+const VIDEO_NAMES = ["cover", "video", "trailer", "intro", "teaser", "tanitim"];
 
 const C = {
   r: "\x1b[0m", dim: "\x1b[2m", b: "\x1b[1m",
@@ -70,19 +72,50 @@ function findThumb(files, meta) {
   return imgs[0] || null;
 }
 
+/* Oyun klasorunde tanitim videosu arar (orn. cover.mp4 / trailer.webm) */
+function findVideo(files, meta) {
+  if (meta && meta.video) {
+    const f = files.find(x => x.toLowerCase() === String(meta.video).toLowerCase());
+    if (f) return f;
+  }
+  const vids = files.filter(f => VIDEO_EXT.includes(path.extname(f).toLowerCase()));
+  if (!vids.length) return null;
+  for (const base of VIDEO_NAMES) {
+    const f = vids.find(x => path.parse(x).name.toLowerCase() === base);
+    if (f) return f;
+  }
+  /* "cover-kul-sehri.mp4" gibi isimler */
+  for (const base of VIDEO_NAMES) {
+    const f = vids.find(x => path.parse(x).name.toLowerCase().indexOf(base) >= 0);
+    if (f) return f;
+  }
+  return vids[0];
+}
+
 function enc(p) { return p.split("/").map(encodeURIComponent).join("/"); }
 
 /* ---------- Oyun isleme ---------- */
 
+/* Harici oyun: klasorde dosya olmadan, baska bir adresten (orn. Netlify) acilir.
+   game.json icindeki "url" alani http(s) ile basliyorsa oyun uzaktan yuklenir. */
+function externalUrl(meta) {
+  const u = String((meta && (meta.url || meta.external)) || "").trim();
+  return /^https?:\/\//i.test(u) ? u : "";
+}
+
 function buildFromFolder(folderName) {
   const dir = path.join(GAMES_DIR, folderName);
   const files = fs.readdirSync(dir);
-  const entry = findEntry(files);
-  if (!entry) {
-    return { skip: `"${folderName}" -> icinde HTML dosyasi yok (index.html gerekli), atlandi.` };
-  }
   const meta = readJson(path.join(dir, "game.json")) || {};
+  const entry = findEntry(files);
+  const remote = externalUrl(meta);
+
+  if (!entry && !remote) {
+    return { skip: `"${folderName}" -> icinde HTML dosyasi yok (index.html gerekli) ya da game.json icinde "url" tanimli degil, atlandi.` };
+  }
+
   const thumb = findThumb(files, meta);
+  const video = findVideo(files, meta);
   return {
     game: {
       id: slugify(meta.id || folderName),
@@ -90,7 +123,8 @@ function buildFromFolder(folderName) {
       description: meta.description || "",
       tags: Array.isArray(meta.tags) ? meta.tags : [],
       thumbnail: thumb ? enc("games/" + folderName + "/" + thumb) : "",
-      url: enc("games/" + folderName + "/" + entry),
+      video: video ? enc("games/" + folderName + "/" + video) : "",
+      url: entry ? enc("games/" + folderName + "/" + entry) : remote,
       folder: folderName,
       order: typeof meta.order === "number" ? meta.order : 999,
       featured: !!meta.featured,
@@ -109,6 +143,7 @@ function buildFromFile(fileName) {
       description: meta.description || "",
       tags: Array.isArray(meta.tags) ? meta.tags : [],
       thumbnail: meta.thumbnail ? enc("games/" + meta.thumbnail) : "",
+      video: meta.video ? enc("games/" + meta.video) : "",
       url: enc("games/" + fileName),
       folder: "",
       order: typeof meta.order === "number" ? meta.order : 999,
@@ -175,8 +210,10 @@ function main() {
     console.log(`${C.dim}  games/ klasorune bir oyun (index.html) koy ve tekrar calistir.${C.r}\n`);
   } else {
     games.forEach(g => {
-      console.log(`  ${C.green}+${C.r} ${g.name}${g.featured ? " [one cikan]" : ""}`);
+      const remote = /^https?:\/\//i.test(g.url) ? " [harici]" : "";
+      console.log(`  ${C.green}+${C.r} ${g.name}${g.featured ? " [one cikan]" : ""}${g.video ? " [video]" : ""}${remote}`);
       console.log(`    ${C.dim}${g.url}${C.r}`);
+      if (g.video) console.log(`    ${C.dim}video: ${g.video}${C.r}`);
     });
   }
 

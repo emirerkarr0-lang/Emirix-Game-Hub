@@ -70,12 +70,6 @@
           <em data-count="recent"></em>
         </button>
 
-        <button class="side-item" type="button" data-view="wishlist">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 4h10a1.4 1.4 0 0 1 1.4 1.4V20l-6.4-3.4L5.6 20V5.4A1.4 1.4 0 0 1 7 4z" />
-          </svg>
-          <span>İstek Listesi</span>
-        </button>
       </nav>
 
       <section class="side-quick" id="quickBox" hidden>
@@ -194,7 +188,6 @@
             <div class="panel-links">
               <button type="button" data-view="profile">Profil</button>
               <button type="button" data-view="achievements">Başarımlar</button>
-              <button type="button" data-view="wishlist">İstek Listesi</button>
               <button type="button" data-view="stats">İstatistikler</button>
               <button type="button" data-view="settings">Ayarlar</button>
             </div>
@@ -271,10 +264,14 @@
               </div>
 
               <p class="lib-sub" id="collectionSub"></p>
-              <div class="cats" id="categoryTabs" role="tablist" aria-label="Kategoriler"></div>
 
               <div class="grid" id="grid"></div>
               <div class="empty" id="empty" hidden></div>
+
+              <div class="collection-more" id="collectionMore" hidden>
+                <span class="collection-more-text" id="collectionMoreText"></span>
+                <button class="btn btn-ghost" id="collectionMoreBtn" type="button">Kütüphanede tümünü gör</button>
+              </div>
             </section>
 
           </div>
@@ -304,17 +301,6 @@
           <p class="lib-sub" id="recentSub"></p>
           <div class="grid" id="gridRecent"></div>
           <div class="empty" id="emptyRecent" hidden></div>
-        </section>
-
-        <!-- ============ İSTEK LİSTESİ ============ -->
-        <section class="view" id="view-wishlist" data-view="wishlist" hidden>
-          <div class="lib-head">
-            <div class="lib-title">İstek Listesi</div>
-            <span class="lib-count" id="wishCount">(0)</span>
-          </div>
-          <p class="lib-sub" id="wishSub"></p>
-          <div class="grid" id="gridWishlist"></div>
-          <div class="empty" id="emptyWishlist" hidden></div>
         </section>
 
         <!-- ============ ARAMA ============ -->
@@ -478,7 +464,7 @@
             <div class="setting-row">
               <div>
                 <strong>Yerel Verileri Temizle</strong>
-                <p>Favoriler, istek listesi, süre kayıtları, başarımlar ve bildirimler silinir.</p>
+                <p>Favoriler, süre kayıtları, başarımlar ve bildirimler silinir.</p>
               </div>
               <button class="btn btn-danger" id="clearData" type="button">Temizle</button>
             </div>
@@ -503,13 +489,11 @@
           <span class="detail-kicker" id="detailKicker"></span>
           <h2 class="detail-title" id="detailTitle"></h2>
           <p class="detail-desc" id="detailDesc"></p>
-          <div class="detail-tags" id="detailTags"></div>
         </div>
 
         <aside class="detail-side">
           <button class="btn btn-primary btn-block" id="detailPlay" type="button">OYNA</button>
           <button class="btn btn-ghost btn-block" id="detailFav" type="button">Favorilere ekle</button>
-          <button class="btn btn-ghost btn-block" id="detailWish" type="button">İstek listesine ekle</button>
           <dl class="detail-meta" id="detailMeta"></dl>
         </aside>
       </div>
@@ -546,12 +530,6 @@
         <button class="pbtn icon" id="pFav" type="button" title="Favorilere ekle" aria-label="Favorilere ekle">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 20.3l-1.35-1.24C5.5 14.6 2.2 11.6 2.2 7.9 2.2 5 4.5 2.6 7.4 2.6c1.6 0 3.2.76 4.6 2.2 1.4-1.44 3-2.2 4.6-2.2 2.9 0 5.2 2.4 5.2 5.3 0 3.7-3.3 6.7-8.45 11.16L12 20.3z" />
-          </svg>
-        </button>
-
-        <button class="pbtn icon" id="pWish" type="button" title="İstek listesine ekle" aria-label="İstek listesine ekle">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 4h10a1.4 1.4 0 0 1 1.4 1.4V20l-6.4-3.4L5.6 20V5.4A1.4 1.4 0 0 1 7 4z" />
           </svg>
         </button>
 

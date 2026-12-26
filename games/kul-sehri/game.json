@@ -1,0 +1,11 @@
+{
+  "name": "Kül Şehri",
+  "description": "Kül yağmurları, yıkık sokaklar ve çatlamış bir dünyanın ortasında geçen atmosferik bir hayatta kalma oyunudur. Oyuncu, çökmüş şehir dokusunda kaynak ve güvenli rota arayarak çevresel tehlikelere karşı ayakta kalmaya çalışır.",
+  "tags": [
+    "oyun"
+  ],
+  "entry": "index.html",
+  "thumbnail": "",
+  "order": 999,
+  "featured": false
+}

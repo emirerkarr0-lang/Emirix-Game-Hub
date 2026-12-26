@@ -1,6 +1,6 @@
 {
   "name": "Dead Signal",
-  "description": "Dead Signal, tarayıcıda doğrudan oynanabilen 3B bir korku oyunu. Klavye ve fare ile oynanır, birinci şahıs bakış açısı kullanılır. Oyun; Three.js ile hazırlanmış 3B grafikler, özel gölgelendiriciler, ses efektleri ve skor/kayıt saklama içeriyor.",
+  "description": "DEAD SIGNAL, bodycam kamerası perspektifinden oynanan, gerilim ve sinyal bozulması hissini merkeze alan bir tarayıcı korku oyunudur. Oyuncu, karanlık ve dar alanlarda ilerlerken hem çevresini tarar hem de kameranın/ekipmanın verdiği sinyalleri okuyarak hayatta kalmaya çalışır.",
   "tags": [
     "korku",
     "3B",

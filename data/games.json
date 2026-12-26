@@ -1,12 +1,30 @@
 {
   "siteName": "Emirix Game Hub",
-  "generatedAt": "2026-12-26T16:43:10.833Z",
-  "count": 2,
+  "generatedAt": "2026-12-26T20:47:51.914Z",
+  "count": 5,
   "games": [
+    {
+      "id": "acik-deniz",
+      "name": "Açık Deniz",
+      "description": "Açık Deniz, tarayıcıda çalışan 3B bir gemi simülatörü. Kendi geminle açık sularda yol al; yelken ve motoru yönet, kargo taşı, balık tut, fırtınalarda gövdeni koru ve hazine avına çık. Prestij sistemiyle yeni gemiler ve yükseltmeler açarken hava durumu, rota ve zaman kontrolleriyle denizde tam özgürlüğün tadını çıkar.",
+      "tags": [
+        "deniz",
+        "gemi",
+        "3B",
+        "simülasyon"
+      ],
+      "thumbnail": "games/acik-deniz/cover.png",
+      "video": "",
+      "url": "https://emirixgemi.netlify.app",
+      "folder": "acik-deniz",
+      "order": 999,
+      "featured": false,
+      "addedAt": "2026-12-26T19:54:22.278Z"
+    },
     {
       "id": "dead-signal",
       "name": "Dead Signal",
-      "description": "Dead Signal, tarayıcıda doğrudan oynanabilen 3B bir korku oyunu. Klavye ve fare ile oynanır, birinci şahıs bakış açısı kullanılır. Oyun; Three.js ile hazırlanmış 3B grafikler, özel gölgelendiriciler, ses efektleri ve skor/kayıt saklama içeriyor.",
+      "description": "DEAD SIGNAL, bodycam kamerası perspektifinden oynanan, gerilim ve sinyal bozulması hissini merkeze alan bir tarayıcı korku oyunudur. Oyuncu, karanlık ve dar alanlarda ilerlerken hem çevresini tarar hem de kameranın/ekipmanın verdiği sinyalleri okuyarak hayatta kalmaya çalışır.",
       "tags": [
         "korku",
         "3B",
@@ -14,11 +32,27 @@
         "skor kaydı"
       ],
       "thumbnail": "games/dead-signal/cover.png",
+      "video": "",
       "url": "games/dead-signal/index.html",
       "folder": "dead-signal",
       "order": 999,
       "featured": false,
       "addedAt": "2026-12-26T15:41:56.779Z"
+    },
+    {
+      "id": "kul-sehri",
+      "name": "Kül Şehri",
+      "description": "Kül yağmurları, yıkık sokaklar ve çatlamış bir dünyanın ortasında geçen atmosferik bir hayatta kalma oyunudur. Oyuncu, çökmüş şehir dokusunda kaynak ve güvenli rota arayarak çevresel tehlikelere karşı ayakta kalmaya çalışır.",
+      "tags": [
+        "oyun"
+      ],
+      "thumbnail": "games/kul-sehri/cover.png",
+      "video": "games/kul-sehri/cover.mp4",
+      "url": "games/kul-sehri/index.html",
+      "folder": "kul-sehri",
+      "order": 999,
+      "featured": false,
+      "addedAt": "2026-12-26T19:02:48.282Z"
     },
     {
       "id": "son-damla",
@@ -30,11 +64,27 @@
         "skor kaydı"
       ],
       "thumbnail": "games/son-damla/cover.png",
+      "video": "",
       "url": "games/son-damla/index.html",
       "folder": "son-damla",
       "order": 999,
       "featured": false,
       "addedAt": "2026-12-26T15:56:05.973Z"
+    },
+    {
+      "id": "turbo-ball",
+      "name": "Turbo Ball",
+      "description": "Yüksek hızlı araç fiziğini ve arcade futbol heyecanını fütüristik bir arenada birleştiren 3B spor oyunudur. Oyuncular; turbo itişler, havada manevralar ve çarpışma zamanlamalarıyla dev enerji topunu rakip kaleye göndermeye çalışır.",
+      "tags": [
+        "oyun"
+      ],
+      "thumbnail": "games/turbo-ball/cover.png",
+      "video": "",
+      "url": "games/turbo-ball/index.html",
+      "folder": "turbo-ball",
+      "order": 999,
+      "featured": false,
+      "addedAt": "2026-12-26T20:47:47.199Z"
     }
   ]
 }

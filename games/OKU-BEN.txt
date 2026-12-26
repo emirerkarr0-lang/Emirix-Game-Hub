@@ -28,6 +28,29 @@ KAPAK RESMI:
   Kapak ekledikten sonra "npm run build" calistir (veya npm run dev aciksa
   otomatik guncellenir). Kapak yoksa site bas harflerle yer tutucu gosterir.
 
+HARICI OYUN (dosyalari burada olmayan oyun):
+  Oyun baska bir adreste duruyorsa (orn. Netlify / GitHub Pages) klasore
+  dosya kopyalamana gerek yok. Sadece bir klasor ve icinde game.json yeter:
+
+    games/acik-deniz/game.json
+      {
+        "name": "Acik Deniz",
+        "description": "...",
+        "url": "https://emirixgemi.netlify.app",
+        "thumbnail": ""
+      }
+
+  Site bu oyunu oynatici cercevesinde acar; uzaktaki site guncellendikce
+  buradaki oyun da otomatik guncellenir. Sonradan kapak.png / cover.mp4
+  eklersen "npm run build" ile otomatik baglanir.
+
+TANITIM VIDEOSU (istege bagli):
+  Oyun klasorune "cover.mp4" (veya video.mp4 / trailer.mp4 / teaser.webm) koy.
+  Baska isim kullanirsan game.json icine yaz:
+      "video": "tanitim.mp4"
+  "npm run build" videosu otomatik bulur. Video sitede sessiz oynar; uzerine
+  tiklayinca ya da ses dugmesine basinca sesi acilir.
+
 Klasor ismi ne olursa olsun listelenir.
 Basinda _ olanlar da (ornek oyun gibi) gosterilir.
 

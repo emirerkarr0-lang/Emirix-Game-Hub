@@ -16,7 +16,6 @@ const LS = {
   plays: "emirix.plays",
   tab: "emirix.tab",
   /* yeni, sürümlü anahtarlar */
-  wishlist: "emirix.v2.wishlist",
   profile: "emirix.v2.profile",
   achievements: "emirix.v2.achievements",
   playtime: "emirix.v2.playtime",
@@ -26,7 +25,7 @@ const LS = {
   sort: "emirix.v2.sort"
 };
 
-const VIEWS = ["discover", "library", "favorites", "recent", "wishlist", "search", "profile", "achievements", "stats", "settings"];
+const VIEWS = ["discover", "library", "favorites", "recent", "search", "profile", "achievements", "stats", "settings"];
 const OLD_TABS = { home: "discover", all: "library", recent: "recent", favorites: "favorites" };
 
 const state = {
@@ -34,10 +33,8 @@ const state = {
   byId: new Map(),
   view: "discover",
   query: "",
-  tag: "all",
   sort: "default",
   favorites: new Set(),
-  wishlist: new Set(),
   recent: [],
   plays: {},
   playtime: {},
@@ -53,7 +50,8 @@ const state = {
   playClock: null,
   playFrom: 0,
   barTimer: null,
-  barPinned: false
+  barPinned: false,
+  videoSound: false
 };
 
 /* ---------- localStorage ---------- */
@@ -131,11 +129,6 @@ const ACHIEVEMENTS = [
     id: "completionist", title: "Tamamlayıcı", desc: "Mevcut tüm oyunları en az bir kez aç.",
     xp: 400, icon: "trophy",
     goal: () => state.all.length, progress: () => state.all.filter(g => state.playtime[g.id]).length
-  },
-  {
-    id: "wishmaster", title: "İstek Avcısı", desc: "3 oyunu istek listesine ekle.",
-    xp: 100, icon: "bookmark",
-    goal: () => 3, progress: () => state.wishlist.size
   }
 ];
 
@@ -210,9 +203,6 @@ function loadStores() {
   const fav = lsGet(LS.fav, []);
   state.favorites = new Set(Array.isArray(fav) ? fav.filter(x => typeof x === "string") : []);
 
-  const wl = lsGet(LS.wishlist, []);
-  state.wishlist = new Set(Array.isArray(wl) ? wl.filter(x => typeof x === "string") : []);
-
   const rec = lsGet(LS.recent, []);
   state.recent = Array.isArray(rec) ? rec.filter(r => r && r.id) : [];
 
@@ -251,7 +241,6 @@ function loadStores() {
 }
 
 function saveFavorites() { lsSet(LS.fav, Array.from(state.favorites)); }
-function saveWishlist() { lsSet(LS.wishlist, Array.from(state.wishlist)); }
 function saveRecent() { lsSet(LS.recent, state.recent); }
 function savePlays() { lsSet(LS.plays, state.plays); }
 function savePlaytime() { lsSet(LS.playtime, state.playtime); }
@@ -282,7 +271,9 @@ const ICON = {
   bell: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M18 15.6V10a6 6 0 1 0-12 0v5.6L4.4 18h15.2z'/><path d='M10 21h4'/></svg>",
   check: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 12.6l4.6 4.4L19 7.4'/></svg>",
   camera: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4.4 8.6h2.2l1.3-2.1h8.2l1.3 2.1h2.2a1.4 1.4 0 0 1 1.4 1.4v8.6a1.4 1.4 0 0 1-1.4 1.4H4.4A1.4 1.4 0 0 1 3 18.6V10a1.4 1.4 0 0 1 1.4-1.4z'/><circle cx='12' cy='13.6' r='3.4'/></svg>",
-  image: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3.2' y='4.6' width='17.6' height='14.8' rx='2.2'/><circle cx='8.6' cy='9.8' r='1.6'/><path d='M4.4 17.4l4.6-4.4 3.4 3.2 3-2.6 4.2 3.8'/></svg>"
+  image: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3.2' y='4.6' width='17.6' height='14.8' rx='2.2'/><circle cx='8.6' cy='9.8' r='1.6'/><path d='M4.4 17.4l4.6-4.4 3.4 3.2 3-2.6 4.2 3.8'/></svg>",
+  volumeOn: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 9.6h3.2L12 5.4v13.2L7.2 14.4H4z'/><path d='M15.4 9.4a3.8 3.8 0 0 1 0 5.2'/><path d='M18 6.9a7.2 7.2 0 0 1 0 10.2'/></svg>",
+  volumeOff: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4 9.6h3.2L12 5.4v13.2L7.2 14.4H4z'/><path d='M15.8 9.8l4.6 4.4M20.4 9.8l-4.6 4.4'/></svg>"
 };
 
 /* ---------- DOM ---------- */
@@ -306,12 +297,12 @@ const els = {
 
   slotDiscover: $("#slotDiscover"), slotLibrary: $("#slotLibrary"),
   collection: $("#collection"), collectionTitle: $("#collectionTitle"), collectionSub: $("#collectionSub"),
-  collectionCount: $("#collectionCount"), sortSelect: $("#sortSelect"), categoryTabs: $("#categoryTabs"),
+  collectionCount: $("#collectionCount"), sortSelect: $("#sortSelect"),
+  collectionMore: $("#collectionMore"), collectionMoreText: $("#collectionMoreText"), collectionMoreBtn: $("#collectionMoreBtn"),
   grid: $("#grid"), empty: $("#empty"),
 
   favSub: $("#favSub"), favCount: $("#favCount"), gridFavorites: $("#gridFavorites"), emptyFavorites: $("#emptyFavorites"),
   recentSub: $("#recentSub"), recentCount: $("#recentCount"), gridRecent: $("#gridRecent"), emptyRecent: $("#emptyRecent"),
-  wishSub: $("#wishSub"), wishCount: $("#wishCount"), gridWishlist: $("#gridWishlist"), emptyWishlist: $("#emptyWishlist"),
   searchTitle: $("#searchTitle"), searchCount: $("#searchCount"), searchSub: $("#searchSub"),
   gridSearch: $("#gridSearch"), emptySearch: $("#emptySearch"),
 
@@ -324,9 +315,9 @@ const els = {
   themeSeg: $("#themeSeg"), accentSeg: $("#accentSeg"), densitySeg: $("#densitySeg"), motionSwitch: $("#motionSwitch"),
   resetProfile: $("#resetProfile"), clearData: $("#clearData"),
 
-  detailModal: $("#detailModal"), detailArt: $("#detailArt"), detailKicker: $("#detailKicker"),
-  detailTitle: $("#detailTitle"), detailDesc: $("#detailDesc"), detailTags: $("#detailTags"),
-  detailPlay: $("#detailPlay"), detailFav: $("#detailFav"), detailWish: $("#detailWish"),
+  detailModal: $("#detailModal"), detailArt: $("#detailArt"), detailCard: $(".detail-card"), detailKicker: $("#detailKicker"),
+  detailTitle: $("#detailTitle"), detailDesc: $("#detailDesc"),
+  detailPlay: $("#detailPlay"), detailFav: $("#detailFav"),
   detailMeta: $("#detailMeta"), detailClose: $("#detailClose"),
 
   confirmModal: $("#confirmModal"), confirmTitle: $("#confirmTitle"), confirmText: $("#confirmText"),
@@ -334,7 +325,7 @@ const els = {
 
   player: $("#player"), frame: $("#pFrame"), loading: $("#pLoading"),
   pBar: $("#pBar"), pHot: $("#pHot"),
-  pTitle: $("#pTitle"), pMeta: $("#pMeta"), pBack: $("#pBack"), pFav: $("#pFav"), pWish: $("#pWish"),
+  pTitle: $("#pTitle"), pMeta: $("#pMeta"), pBack: $("#pBack"), pFav: $("#pFav"),
   pReload: $("#pReload"), pFull: $("#pFull"), pOpen: $("#pOpen"),
 
   toasts: $("#toasts"), boot: $("#boot")
@@ -482,6 +473,10 @@ function applyView() {
   renderChrome();
   renderView();
   updateNavSurface();
+
+  /* hero videosu yalnızca keşfet görünümünde oynar */
+  if (v === "discover") resumeHeroVideo();
+  else pauseHeroVideo();
 }
 
 function setView(view, opts) {
@@ -506,7 +501,6 @@ function recentGames() {
 }
 
 function favoriteGames() { return state.all.filter(g => state.favorites.has(g.id)); }
-function wishlistGames() { return state.all.filter(g => state.wishlist.has(g.id)); }
 
 function renderChrome() {
   document.querySelectorAll("button[data-view]").forEach(btn => {
@@ -782,7 +776,6 @@ function playSeconds(id) {
 
 function card(g) {
   const isFav = state.favorites.has(g.id);
-  const isWish = state.wishlist.has(g.id);
   const tint = tintFor(g);
 
   const c = document.createElement("article");
@@ -805,7 +798,7 @@ function card(g) {
   const info = document.createElement("div");
   info.className = "gcard-info";
 
-  /* sağ üst: favori + istek listesi */
+  /* sağ üst: favori */
   const tools = document.createElement("div");
   tools.className = "gcard-tools";
 
@@ -819,16 +812,6 @@ function card(g) {
   fav.onclick = (e) => { e.stopPropagation(); toggleFav(g); };
   tools.appendChild(fav);
 
-  const wish = document.createElement("button");
-  wish.type = "button";
-  wish.className = "icon-btn" + (isWish ? " on" : "");
-  wish.innerHTML = ICON.bookmark;
-  wish.title = isWish ? "İstek listesinden çıkar" : "İstek listesine ekle";
-  wish.setAttribute("aria-label", wish.title);
-  wish.setAttribute("aria-pressed", String(isWish));
-  wish.onclick = (e) => { e.stopPropagation(); toggleWish(g); };
-  tools.appendChild(wish);
-
   info.appendChild(tools);
 
   const h3 = document.createElement("h3");
@@ -836,23 +819,15 @@ function card(g) {
   h3.textContent = g.name;
   info.appendChild(h3);
 
-  const tags = document.createElement("div");
-  tags.className = "gcard-tags";
-
   if (g.featured) {
+    const badge = document.createElement("div");
+    badge.className = "gcard-tags";
     const b = document.createElement("span");
     b.className = "is-featured";
     b.textContent = "Öne çıkan";
-    tags.appendChild(b);
+    badge.appendChild(b);
+    info.appendChild(badge);
   }
-
-  const list = (g.tags && g.tags.length) ? g.tags.slice(0, 3) : ["Oyun"];
-  list.forEach(t => {
-    const s = document.createElement("span");
-    s.textContent = t;
-    tags.appendChild(s);
-  });
-  info.appendChild(tags);
 
   const bottom = document.createElement("div");
   bottom.className = "gcard-bottom";
@@ -913,7 +888,7 @@ function miniCard(g, sub) {
 
   const s = document.createElement("div");
   s.className = "mini-sub";
-  s.textContent = sub || ((g.tags && g.tags.length) ? g.tags[0] : "Oyun");
+  s.textContent = sub || "Oyun";
   body.appendChild(s);
 
   m.appendChild(art);
@@ -997,18 +972,170 @@ function showSlide(i) {
   const n = slides.length;
   if (!n) return;
   state.heroIndex = ((i % n) + n) % n;
-  for (let k = 0; k < n; k++) slides[k].classList.toggle("is-active", k === state.heroIndex);
+
+  for (let k = 0; k < n; k++) {
+    const s = slides[k];
+    const active = k === state.heroIndex;
+    const v = s.querySelector("video.hero-video");
+    if (v && !active) {
+      try { v.pause(); v.currentTime = 0; } catch (e) {}
+    }
+    s.classList.toggle("is-active", active);
+    if (!active) { s.classList.remove("is-video-ended"); s.classList.remove("is-cinema"); }
+  }
+
   Array.prototype.forEach.call(els.heroDots.children, (d, k) => {
     d.classList.toggle("is-active", k === state.heroIndex);
   });
+
+  activateHeroSlide();
 }
 
-function startHeroAuto(n) {
+/* ---------- Hero videosu ---------- */
+
+const HERO_AUTO_DELAY = 9000;         // videosuz slaytın ekranda kalma süresi
+const HERO_AFTER_VIDEO_DELAY = 5000;  // video bittikten sonra fotoğrafın kalma süresi
+
+function clearHeroTimer() {
+  if (!state.heroTimer) return;
+  clearTimeout(state.heroTimer);
   clearInterval(state.heroTimer);
-  if (n < 2 || !motionOK()) return;
-  state.heroTimer = setInterval(() => {
-    if (state.view === "discover" && !document.hidden) showSlide(state.heroIndex + 1);
-  }, 9000);
+  state.heroTimer = null;
+}
+
+function scheduleHeroNext(delay) {
+  clearHeroTimer();
+  if (els.heroStage.children.length < 2 || !motionOK()) return;
+  state.heroTimer = setTimeout(() => {
+    state.heroTimer = null;
+    if (state.view !== "discover" || document.hidden) return;
+    if (document.body.classList.contains("is-locked")) return;
+    showSlide(state.heroIndex + 1);
+  }, delay);
+}
+
+/* Aktif slaytın videosunu başlatır; video yoksa otomatik geçişi planlar */
+function activateHeroSlide() {
+  clearHeroTimer();
+  const slide = els.heroStage.children[state.heroIndex];
+  if (!slide) return;
+
+  const video = slide.querySelector("video.hero-video");
+  if (!video) {
+    scheduleHeroNext(HERO_AUTO_DELAY);
+    return;
+  }
+
+  slide.classList.remove("is-video-ended");
+  slide.classList.remove("is-cinema");
+  try { video.currentTime = 0; } catch (e) {}
+  playVideoSafe(video, () => {
+    /* video oynatılamadıysa fotoğrafa dön ve normal süreyle devam et */
+    if (!slide.classList.contains("is-active")) return;
+    slide.classList.add("is-video-ended");
+    scheduleHeroNext(HERO_AUTO_DELAY);
+  });
+}
+
+function startHeroAuto() {
+  clearHeroTimer();
+  if (!motionOK()) return;
+  const slide = els.heroStage.children[state.heroIndex];
+  if (!slide) return;
+
+  const video = slide.querySelector("video.hero-video");
+  if (video) {
+    if (!video.paused && !video.ended) return;            // zaten oynuyor
+    if (slide.classList.contains("is-video-ended")) { scheduleHeroNext(HERO_AFTER_VIDEO_DELAY); return; }
+    activateHeroSlide();
+    return;
+  }
+  scheduleHeroNext(HERO_AUTO_DELAY);
+}
+
+function pauseHeroVideo() {
+  if (!els.heroStage) return;
+  Array.prototype.forEach.call(els.heroStage.querySelectorAll("video.hero-video"), (v) => {
+    if (!v.paused) { try { v.pause(); } catch (e) {} }
+  });
+}
+
+function resumeHeroVideo() {
+  if (!els.heroStage || state.view !== "discover" || document.hidden) return;
+  if (document.body.classList.contains("is-locked")) return;
+  const slide = els.heroStage.children[state.heroIndex];
+  if (!slide) return;
+  const v = slide.querySelector("video.hero-video");
+  if (!v || v.ended || slide.classList.contains("is-video-ended")) return;
+  if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+}
+
+/* ---------- Video sesi (hero + detay) ---------- */
+
+function playVideoSafe(video, onFail) {
+  video.muted = !state.videoSound;
+  let p;
+  try { p = video.play(); } catch (e) { if (onFail) onFail(); return; }
+  if (!p || !p.catch) return;
+
+  p.catch(() => {
+    /* sesli otomatik oynatma engellendiyse sessize dönüp bir daha dene */
+    if (!video.muted) {
+      state.videoSound = false;
+      syncVideoSoundButtons();
+      video.muted = true;
+      const p2 = video.play();
+      if (p2 && p2.catch) p2.catch(() => { if (onFail) onFail(); });
+      return;
+    }
+    if (onFail) onFail();
+  });
+}
+
+function syncVideoSoundButtons() {
+  const on = !!state.videoSound;
+  const label = on ? "Sesi kapat" : "Sesi aç";
+  document.querySelectorAll(".video-sound").forEach((b) => {
+    b.classList.toggle("is-on", on);
+    b.title = label;
+    b.setAttribute("aria-label", label);
+  });
+}
+
+function setVideoSound(on) {
+  state.videoSound = !!on;
+
+  const list = [];
+  if (els.heroStage) {
+    Array.prototype.forEach.call(els.heroStage.querySelectorAll("video.hero-video"), v => list.push(v));
+  }
+  if (els.detailArt) {
+    const dv = els.detailArt.querySelector("video.detail-video");
+    if (dv) list.push(dv);
+  }
+
+  list.forEach((v) => {
+    v.muted = !state.videoSound;
+    if (state.videoSound && v.paused && !v.ended) {
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {});
+    }
+  });
+
+  syncVideoSoundButtons();
+}
+
+function toggleVideoSound() { setVideoSound(!state.videoSound); }
+
+function makeSoundButton(extraClass) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "video-sound " + extraClass + (state.videoSound ? " is-on" : "");
+  b.title = state.videoSound ? "Sesi kapat" : "Sesi aç";
+  b.setAttribute("aria-label", b.title);
+  b.innerHTML = ICON.volumeOff + ICON.volumeOn;
+  b.addEventListener("click", (e) => { e.stopPropagation(); toggleVideoSound(); });
+  return b;
 }
 
 function renderHero() {
@@ -1050,6 +1177,34 @@ function renderHero() {
       if (setThumb(img, g, null)) slide.appendChild(img);
     }
 
+    /* Tanıtım videosu: sessiz başlar, bitene kadar slayt değişmez */
+    if (g.video) {
+      const vid = document.createElement("video");
+      vid.className = "hero-video";
+      vid.muted = true;
+      vid.defaultMuted = true;
+      vid.playsInline = true;
+      vid.setAttribute("playsinline", "");
+      vid.setAttribute("webkit-playsinline", "");
+      vid.setAttribute("disablepictureinpicture", "");
+      vid.preload = "metadata";
+      vid.src = g.video;
+
+      vid.addEventListener("ended", () => {
+        if (!slide.classList.contains("is-active")) return;
+        slide.classList.remove("is-cinema");       /* yazılar/butonlar geri gelir */
+        slide.classList.add("is-video-ended");     /* alttaki kapak fotoğrafı görünür */
+        scheduleHeroNext(HERO_AFTER_VIDEO_DELAY);  /* 5 sn sonra sonraki slayt */
+      });
+
+      vid.addEventListener("error", () => {
+        slide.classList.add("is-video-ended");
+        if (slide.classList.contains("is-active")) scheduleHeroNext(HERO_AUTO_DELAY);
+      });
+
+      slide.appendChild(vid);
+    }
+
     const shade = document.createElement("div");
     shade.className = "hero-shade";
     slide.appendChild(shade);
@@ -1061,9 +1216,7 @@ function renderHero() {
     kicker.className = "hero-kicker";
     const line = document.createElement("i");
     kicker.appendChild(line);
-    kicker.appendChild(document.createTextNode(
-      (g.featured ? "Öne Çıkan" : "Kütüphaneden") + ((g.tags && g.tags.length) ? " · " + g.tags.join(" / ") : "")
-    ));
+    kicker.appendChild(document.createTextNode(g.featured ? "Öne Çıkan" : "Kütüphaneden"));
     content.appendChild(kicker);
 
     const title = document.createElement("h1");
@@ -1097,6 +1250,17 @@ function renderHero() {
 
     content.appendChild(actions);
     slide.appendChild(content);
+
+    /* video varsa: ses aç/kapat düğmesi + slayt üzerine tıklayınca sinema modu */
+    if (g.video) {
+      slide.appendChild(makeSoundButton("hero-sound"));
+      slide.addEventListener("click", (e) => {
+        if (e.target && e.target.closest && e.target.closest("button, a")) return;
+        slide.classList.add("is-cinema");
+        toggleVideoSound();
+      });
+    }
+
     els.heroStage.appendChild(slide);
 
     const dot = document.createElement("button");
@@ -1111,7 +1275,7 @@ function renderHero() {
   const many = games.length > 1;
   els.heroPrev.hidden = !many;
   els.heroNext.hidden = !many;
-  startHeroAuto(games.length);
+  activateHeroSlide();
 }
 
 /* ---------- Günün oyunu ---------- */
@@ -1171,18 +1335,6 @@ function renderDaily() {
     body.appendChild(d);
   }
 
-  if (g.tags && g.tags.length) {
-    const tags = document.createElement("div");
-    tags.className = "daily-tags";
-    g.tags.slice(0, 4).forEach(t => {
-      const s = document.createElement("span");
-      s.className = "tag";
-      s.textContent = t;
-      tags.appendChild(s);
-    });
-    body.appendChild(tags);
-  }
-
   const actions = document.createElement("div");
   actions.className = "daily-actions";
 
@@ -1239,64 +1391,48 @@ function sortGames(list, sort) {
 }
 
 function collectionList() {
-  let list = state.all.slice();
-  if (state.tag !== "all") list = list.filter(g => (g.tags || []).indexOf(state.tag) >= 0);
-  return sortGames(list, state.sort);
-}
-
-function renderCategories() {
-  const set = new Set();
-  state.all.forEach(g => (g.tags || []).forEach(t => set.add(t)));
-  if (state.tag !== "all" && !set.has(state.tag)) state.tag = "all";
-
-  els.categoryTabs.innerHTML = "";
-
-  if (!set.size) { els.categoryTabs.hidden = true; return; }
-  els.categoryTabs.hidden = false;
-
-  const tabs = ["all"].concat(Array.from(set).sort((a, b) => a.localeCompare(b, "tr")));
-  tabs.forEach(t => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "cat" + (t === state.tag ? " is-active" : "");
-    b.setAttribute("role", "tab");
-    b.setAttribute("aria-selected", String(t === state.tag));
-    b.textContent = t === "all" ? "Tümü" : t;
-    b.onclick = () => { state.tag = t; renderCollection(); };
-    els.categoryTabs.appendChild(b);
-  });
+  return sortGames(state.all.slice(), state.sort);
 }
 
 function collectionEmpty() {
-  if (!state.all.length) {
-    return {
-      brand: true,
-      title: "Henüz oyun yok",
-      text: "Oyun eklemek için <code>games/</code> klasörüne bir oyun (<code>index.html</code>) koy ve <code>npm run build</code> çalıştır."
-    };
-  }
   return {
-    icon: "grid",
-    title: "Bu kategoride oyun yok",
-    text: "Seçtiğin kategoride bir oyun bulunmuyor. Başka bir kategori dene.",
-    action: { label: "Tüm kategoriler", fn: () => { state.tag = "all"; renderCollection(); } }
+    brand: true,
+    title: "Henüz oyun yok",
+    text: "Oyun eklemek için <code>games/</code> klasörüne bir oyun (<code>index.html</code>) koy ve <code>npm run build</code> çalıştır."
   };
 }
+
+/* Ana sayfada (Keşfet) en fazla bu kadar oyun gösterilir; kalanı Kütüphane'de */
+const HOME_GAME_LIMIT = 6;
 
 function renderCollection() {
   if (!els.collection) return;
 
+  const all = collectionList();
+  const inHome = state.view === "discover";
+  const list = (inHome && all.length > HOME_GAME_LIMIT) ? all.slice(0, HOME_GAME_LIMIT) : all;
+
   els.collectionTitle.textContent = "Tüm Oyunlar";
   els.collectionSub.textContent = state.all.length
-    ? state.all.length + " oyun · " + state.favorites.size + " favori · " + state.wishlist.size + " istek listesinde"
+    ? state.all.length + " oyun · " + state.favorites.size + " favori"
     : "Henüz oyun eklenmedi.";
 
-  const list = collectionList();
-  els.collectionCount.textContent = "(" + list.length + ")";
+  els.collectionCount.textContent = list.length === all.length
+    ? "(" + list.length + ")"
+    : "(" + list.length + " / " + all.length + ")";
   if (els.sortSelect) els.sortSelect.value = state.sort;
 
-  renderCategories();
   renderCards(els.grid, list, els.empty, collectionEmpty());
+
+  /* Ana sayfada kırpılan oyunlar için kütüphaneye yönlendirme */
+  const hasMore = inHome && all.length > list.length;
+  if (els.collectionMore) {
+    els.collectionMore.hidden = !hasMore;
+    if (hasMore && els.collectionMoreText) {
+      els.collectionMoreText.textContent = all.length + " oyundan " + list.length +
+        " tanesi gösteriliyor. Kalan " + (all.length - list.length) + " oyun kütüphanede.";
+    }
+  }
 }
 
 /* ---------- Basit görünümler ---------- */
@@ -1329,22 +1465,6 @@ function renderRecentView() {
     icon: "clock",
     title: "Henüz oyun oynamadın",
     text: "Bir oyunu başlattığında en son oynadıkların burada listelenir.",
-    action: { label: "Oyunları keşfet", fn: () => setView("discover") }
-  });
-}
-
-function renderWishlistView() {
-  const list = sortGames(wishlistGames(), state.sort);
-  if (els.wishCount) els.wishCount.textContent = "(" + list.length + ")";
-  if (els.wishSub) {
-    els.wishSub.textContent = list.length
-      ? list.length + " oyun istek listesinde."
-      : "İstek listesi favorilerden ayrı tutulur.";
-  }
-  renderCards(els.gridWishlist, list, els.emptyWishlist, {
-    icon: "bookmark",
-    title: "İstek listen boş",
-    text: "Kartlardaki yer imi simgesiyle oyunları istek listesine ekleyebilirsin.",
     action: { label: "Oyunları keşfet", fn: () => setView("discover") }
   });
 }
@@ -1396,8 +1516,6 @@ function renderView() {
     renderFavoritesView();
   } else if (v === "recent") {
     renderRecentView();
-  } else if (v === "wishlist") {
-    renderWishlistView();
   } else if (v === "search") {
     renderSearchView();
   } else if (v === "profile") {
@@ -1420,7 +1538,6 @@ function refreshData() {
   else if (v === "library") renderCollection();
   else if (v === "favorites") renderFavoritesView();
   else if (v === "recent") renderRecentView();
-  else if (v === "wishlist") renderWishlistView();
   else if (v === "search") renderSearchView();
   else if (v === "profile") renderProfile();
   else if (v === "achievements") renderAchievements();
@@ -1430,7 +1547,7 @@ function refreshData() {
   syncPlayerButtons();
 }
 
-/* ---------- Favori / istek listesi ---------- */
+/* ---------- Favoriler ---------- */
 
 function toggleFav(g) {
   const on = state.favorites.has(g.id);
@@ -1443,20 +1560,6 @@ function toggleFav(g) {
     pushNotification("favorite", "Favorilere eklendi", g.name + " favorilerine eklendi.");
   }
   saveFavorites();
-  refreshData();
-}
-
-function toggleWish(g) {
-  const on = state.wishlist.has(g.id);
-  if (on) {
-    state.wishlist.delete(g.id);
-    toast("İstek listesinden çıkarıldı", g.name, "", "bookmark");
-  } else {
-    state.wishlist.add(g.id);
-    toast("İstek listesine eklendi", g.name, "", "bookmark");
-    pushNotification("wishlist", "İstek listesine eklendi", g.name + " istek listene eklendi.");
-  }
-  saveWishlist();
   refreshData();
 }
 
@@ -1478,65 +1581,96 @@ function openDetail(g) {
   fillDetail();
   els.detailModal.hidden = false;
   document.body.classList.add("is-locked");
+  pauseHeroVideo();
+}
+
+/* Detay ekranındaki videoyu durdurur ve medya alanını temizler */
+function stopDetailVideo() {
+  const art = els.detailArt;
+  if (!art) return;
+  const v = art.querySelector("video.detail-video");
+  if (v) { try { v.pause(); } catch (e) {} }
+  art.innerHTML = "";
+  art.className = "detail-art";
+  art.dataset.gid = "";
+  const sb = els.detailCard ? els.detailCard.querySelector(".detail-sound") : null;
+  if (sb) sb.remove();
+  if (els.detailCard) els.detailCard.classList.remove("is-cinema");
 }
 
 function closeDetail() {
   state.detailId = null;
   els.detailModal.hidden = true;
+  stopDetailVideo();
   if (els.player.hidden) document.body.classList.remove("is-locked");
+  resumeHeroVideo();
+}
+
+/* Detay ekranı medyası: kapak fotoğrafı + varsa tanıtım videosu.
+   Aynı oyun için tekrar çağrıldığında video baştan başlamaz. */
+function renderDetailMedia(g) {
+  const art = els.detailArt;
+  art.dataset.gid = g.id;
+  art.className = "detail-art";
+  art.innerHTML = "";
+  if (els.detailCard) els.detailCard.classList.remove("is-cinema");
+
+  const oldSound = els.detailCard ? els.detailCard.querySelector(".detail-sound") : null;
+  if (oldSound) oldSound.remove();
+
+  const placeholder = () => {
+    art.classList.add("is-ph");
+    const s = document.createElement("span");
+    s.textContent = initials(g.name);
+    art.appendChild(s);
+  };
+
+  if (g.thumbnail || g.folder) {
+    const img = document.createElement("img");
+    img.alt = g.name + " görseli";
+    if (setThumb(img, g, placeholder)) art.appendChild(img);
+    else placeholder();
+  } else {
+    placeholder();
+  }
+
+  if (!g.video) return;
+
+  const v = document.createElement("video");
+  v.className = "detail-video";
+  v.playsInline = true;
+  v.setAttribute("playsinline", "");
+  v.setAttribute("webkit-playsinline", "");
+  v.setAttribute("disablepictureinpicture", "");
+  v.preload = "metadata";
+  v.src = g.video;
+  v.addEventListener("ended", () => {
+    art.classList.add("is-video-ended");
+    if (els.detailCard) els.detailCard.classList.remove("is-cinema");
+  });
+  art.appendChild(v);
+
+  if (els.detailCard) els.detailCard.appendChild(makeSoundButton("detail-sound"));
+
+  playVideoSafe(v, () => art.classList.add("is-video-ended"));
 }
 
 function fillDetail() {
   const g = gameById(state.detailId);
   if (!g) { closeDetail(); return; }
 
-  els.detailArt.className = "detail-art";
-  els.detailArt.innerHTML = "";
+  if (els.detailArt.dataset.gid !== g.id) renderDetailMedia(g);
 
-  const placeholder = () => {
-    els.detailArt.classList.add("is-ph");
-    const s = document.createElement("span");
-    s.textContent = initials(g.name);
-    els.detailArt.appendChild(s);
-  };
-
-  if (g.thumbnail || g.folder) {
-    const img = document.createElement("img");
-    img.alt = g.name + " görseli";
-    if (setThumb(img, g, placeholder)) els.detailArt.appendChild(img);
-    else placeholder();
-  } else {
-    placeholder();
-  }
-
-  els.detailKicker.textContent = (g.tags && g.tags.length) ? g.tags.join(" · ") : "Oyun";
+  els.detailKicker.textContent = "Oyun";
   els.detailTitle.textContent = g.name;
   els.detailDesc.textContent = g.description || "Bu oyun için açıklama eklenmedi.";
-
-  els.detailTags.innerHTML = "";
-  if (g.tags && g.tags.length) {
-    g.tags.forEach(t => {
-      const s = document.createElement("span");
-      s.className = "tag";
-      s.textContent = t;
-      els.detailTags.appendChild(s);
-    });
-  } else {
-    els.detailTags.hidden = true;
-  }
-  if (g.tags && g.tags.length) els.detailTags.hidden = false;
 
   const isFav = state.favorites.has(g.id);
   els.detailFav.textContent = isFav ? "Favorilerde" : "Favorilere ekle";
   els.detailFav.classList.toggle("is-on", isFav);
 
-  const isWish = state.wishlist.has(g.id);
-  els.detailWish.textContent = isWish ? "İstek listesinde" : "İstek listesine ekle";
-  els.detailWish.classList.toggle("is-on", isWish);
-
   const pt = state.playtime[g.id] || null;
   els.detailMeta.innerHTML = "";
-  els.detailMeta.appendChild(metaRow("Kategori", (g.tags && g.tags.length) ? g.tags[0] : "Oyun"));
   els.detailMeta.appendChild(metaRow("Kayıtlı süre", pt ? fmtTime(pt.seconds) : "0 dk"));
   els.detailMeta.appendChild(metaRow("Başlatma", String(state.plays[g.id] || 0)));
   els.detailMeta.appendChild(metaRow("İlk oynanma", pt && pt.first ? fmtDate(pt.first) : "—"));
@@ -1554,6 +1688,7 @@ function askConfirm(spec) {
     els.confirmText.textContent = spec.text;
     els.confirmOk.textContent = spec.ok || "Onayla";
     els.confirmModal.hidden = false;
+    pauseHeroVideo();
   });
 }
 
@@ -1564,6 +1699,7 @@ function closeConfirm(result) {
     confirmResolve = null;
     fn(result);
   }
+  resumeHeroVideo();
 }
 
 /* ---------- Oyun oynatıcı ---------- */
@@ -1600,15 +1736,10 @@ function stopPlayClock() {
 
 function syncPlayerButtons() {
   const favOn = !!(state.openId && state.favorites.has(state.openId));
-  const wishOn = !!(state.openId && state.wishlist.has(state.openId));
 
   els.pFav.classList.toggle("on", favOn);
   els.pFav.title = favOn ? "Favorilerden çıkar" : "Favorilere ekle";
   els.pFav.setAttribute("aria-label", els.pFav.title);
-
-  els.pWish.classList.toggle("on", wishOn);
-  els.pWish.title = wishOn ? "İstek listesinden çıkar" : "İstek listesine ekle";
-  els.pWish.setAttribute("aria-label", els.pWish.title);
 }
 
 /* ---------- Oynatıcı üst barı: otomatik gizlenme ---------- */
@@ -1670,13 +1801,14 @@ function openGame(g, opts) {
   }
 
   els.pTitle.textContent = g.name;
-  els.pMeta.textContent = ((g.tags && g.tags.length) ? g.tags.join(" · ") + "  ·  " : "") + "EMIRIX GAME HUB";
+  els.pMeta.textContent = "EMIRIX GAME HUB";
   els.pOpen.href = g.url;
 
   els.loading.classList.remove("hidden");
   els.frame.src = g.url;
   els.player.hidden = false;
   document.body.classList.add("is-locked");
+  pauseHeroVideo();
   closeDetail();
   closeMenus();
   syncPlayerButtons();
@@ -1711,6 +1843,7 @@ function closeGame(opts) {
   resetPlayerBar();
 
   if (els.detailModal.hidden) document.body.classList.remove("is-locked");
+  resumeHeroVideo();
 
   if (!opts.keepHash && location.hash) {
     history.replaceState(null, "", location.pathname + location.search);
@@ -2220,7 +2353,7 @@ function renderStats() {
   els.statCards.appendChild(scard(
     "Favori oyun",
     fav ? fav.name : "—",
-    fav ? ((fav.tags && fav.tags.length) ? fav.tags[0] : "favori") : "favori seçilmedi"
+    fav ? "favori" : "favori seçilmedi"
   ));
   els.statCards.appendChild(scard("Başarım", pct + "%", unlocked + " / " + ACHIEVEMENTS.length + " açıldı"));
 
@@ -2286,8 +2419,8 @@ function setSetting(key, value) {
   saveSettings();
   applySettings();
   syncSettingsUI();
-  if (key === "reduceMotion" && !value) startHeroAuto(heroGames().length);
-  if (key === "reduceMotion" && value) clearInterval(state.heroTimer);
+  if (key === "reduceMotion" && !value) startHeroAuto();
+  if (key === "reduceMotion" && value) clearHeroTimer();
 }
 
 function toggleSideRail() {
@@ -2312,7 +2445,7 @@ async function resetProfile() {
 async function clearLocalData() {
   const ok = await askConfirm({
     title: "Tüm yerel veriler silinsin mi?",
-    text: "Favoriler, istek listesi, son oynananlar, oyun süreleri, başarımlar, bildirimler ve ayarlar bu tarayıcıdan kalıcı olarak silinir.",
+    text: "Favoriler, son oynananlar, oyun süreleri, başarımlar, bildirimler ve ayarlar bu tarayıcıdan kalıcı olarak silinir.",
     ok: "Sil"
   });
   if (!ok) return;
@@ -2320,7 +2453,6 @@ async function clearLocalData() {
   Object.keys(LS).forEach(k => lsDel(LS[k]));
 
   state.favorites = new Set();
-  state.wishlist = new Set();
   state.recent = [];
   state.plays = {};
   state.playtime = {};
@@ -2329,7 +2461,6 @@ async function clearLocalData() {
   state.daily = { date: "", gameId: "" };
   state.profile = { name: "Oyuncu", avatar: AVATARS[0].id, since: Date.now(), level: 1, photo: "", banner: "" };
   state.settings = { theme: "dark", accent: "pink", density: "comfortable", reduceMotion: false, layout: "grid", sidebar: "full" };
-  state.tag = "all";
   state.query = "";
   if (els.search) els.search.value = "";
   syncSearchUI();
@@ -2436,9 +2567,6 @@ function buildIndex() {
 
   const favs = Array.from(state.favorites).filter(id => state.byId.has(id));
   if (favs.length !== state.favorites.size) { state.favorites = new Set(favs); saveFavorites(); }
-
-  const wish = Array.from(state.wishlist).filter(id => state.byId.has(id));
-  if (wish.length !== state.wishlist.size) { state.wishlist = new Set(wish); saveWishlist(); }
 
   const rec = state.recent.filter(r => state.byId.has(r.id));
   if (rec.length !== state.recent.length) { state.recent = rec; saveRecent(); }
@@ -2559,6 +2687,11 @@ function init() {
     };
   }
 
+  /* Ana sayfada kalan oyunlar: kütüphaneye geç */
+  if (els.collectionMoreBtn) {
+    els.collectionMoreBtn.onclick = () => setView("library");
+  }
+
   /* Izgara / liste görünümü */
   if (els.viewToggle) {
     els.viewToggle.querySelectorAll("button").forEach(b => {
@@ -2584,7 +2717,6 @@ function init() {
 
   if (els.detailPlay) els.detailPlay.onclick = () => { const g = gameById(state.detailId); if (g) openGame(g); };
   if (els.detailFav) els.detailFav.onclick = () => { const g = gameById(state.detailId); if (g) toggleFav(g); };
-  if (els.detailWish) els.detailWish.onclick = () => { const g = gameById(state.detailId); if (g) toggleWish(g); };
 
   if (els.confirmOk) els.confirmOk.onclick = () => closeConfirm(true);
   if (els.confirmCancel) els.confirmCancel.onclick = () => closeConfirm(false);
@@ -2592,13 +2724,28 @@ function init() {
   /* Oynatıcı */
   els.pBack.onclick = () => closeGame();
   els.pFav.onclick = () => { const g = gameById(state.openId); if (g) toggleFav(g); };
-  els.pWish.onclick = () => { const g = gameById(state.openId); if (g) toggleWish(g); };
   els.pReload.onclick = reloadGame;
   els.pFull.onclick = toggleFullscreen;
 
   document.addEventListener("fullscreenchange", syncFullscreenUI);
   els.frame.addEventListener("load", () => {
     if (state.openId) els.loading.classList.add("hidden");
+  });
+
+  /* Detay ekranındaki video: karta tıklayınca sinema modu + ses aç/kapat */
+  if (els.detailCard) {
+    els.detailCard.addEventListener("click", (e) => {
+      if (!els.detailArt.querySelector("video.detail-video")) return;
+      if (e.target && e.target.closest && e.target.closest("button, a")) return;
+      els.detailCard.classList.add("is-cinema");
+      toggleVideoSound();
+    });
+  }
+
+  /* Sekme arka plana geçince hero videosunu duraklat */
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pauseHeroVideo();
+    else resumeHeroVideo();
   });
 
   /* Oynatıcı üst barı: 3 sn sonra yukarı kayar, imleç üste gelince geri iner */

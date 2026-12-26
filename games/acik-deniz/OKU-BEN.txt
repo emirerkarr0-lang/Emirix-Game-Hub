@@ -1,0 +1,24 @@
+OYUN: Acik Deniz (harici oyun)
+
+Bu klasorde oyun dosyalari YOKTUR. Oyun baska bir adreste barindiriliyor:
+
+  https://emirixgemi.netlify.app
+
+Site bu adresi oynatici cercevesinde (iframe) acar; siz harici siteyi
+guncelledikce buradaki oyun da otomatik olarak guncellenir.
+Yani bu klasore her seferinde dosya kopyalamaniza gerek yok.
+
+game.json icindeki "url" alani oyunun adresini belirler:
+  "url": "https://emirixgemi.netlify.app"
+
+KAPAK RESMI:
+  Bu klasore "cover.png" (veya cover.jpg / thumbnail.png) koyup
+  "npm run build" calistirdiginizda kapak otomatik olarak siteye eklenir.
+  Farkli bir isim kullanirsaniz game.json icine yazin:
+      "thumbnail": "kapak.jpg"
+
+TANITIM VIDEOSU (istege bagli):
+  Ayni sekilde "cover.mp4" koyarsaniz hero ve detay ekraninda oynar.
+
+Not: Adresi degistirirseniz sadece "url" alanini guncelleyip
+     "npm run build" calistirmaniz yeterli.

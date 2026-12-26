@@ -1,0 +1,14 @@
+{
+  "name": "Açık Deniz",
+  "description": "Açık Deniz, tarayıcıda çalışan 3B bir gemi simülatörü. Kendi geminle açık sularda yol al; yelken ve motoru yönet, kargo taşı, balık tut, fırtınalarda gövdeni koru ve hazine avına çık. Prestij sistemiyle yeni gemiler ve yükseltmeler açarken hava durumu, rota ve zaman kontrolleriyle denizde tam özgürlüğün tadını çıkar.",
+  "tags": [
+    "deniz",
+    "gemi",
+    "3B",
+    "simülasyon"
+  ],
+  "url": "https://emirixgemi.netlify.app",
+  "thumbnail": "",
+  "order": 999,
+  "featured": false
+}
