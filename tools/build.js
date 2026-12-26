@@ -62,6 +62,11 @@ function findThumb(files, meta) {
     const f = imgs.find(x => path.parse(x).name.toLowerCase() === base);
     if (f) return f;
   }
+  /* "cover-son-damla.png", "kapak.jpg" gibi isimler */
+  for (const base of THUMB_NAMES) {
+    const f = imgs.find(x => path.parse(x).name.toLowerCase().indexOf(base) >= 0);
+    if (f) return f;
+  }
   return imgs[0] || null;
 }
 

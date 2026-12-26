@@ -1,21 +1,40 @@
 {
   "siteName": "Emirix Game Hub",
-  "generatedAt": "2026-12-25T21:58:31.177Z",
-  "count": 1,
+  "generatedAt": "2026-12-26T16:43:10.833Z",
+  "count": 2,
   "games": [
     {
       "id": "dead-signal",
       "name": "Dead Signal",
-      "description": "Buraya oyunun kisa aciklamasini yaz.",
+      "description": "Dead Signal, tarayıcıda doğrudan oynanabilen 3B bir korku oyunu. Klavye ve fare ile oynanır, birinci şahıs bakış açısı kullanılır. Oyun; Three.js ile hazırlanmış 3B grafikler, özel gölgelendiriciler, ses efektleri ve skor/kayıt saklama içeriyor.",
       "tags": [
-        "oyun"
+        "korku",
+        "3B",
+        "mobil",
+        "skor kaydı"
       ],
       "thumbnail": "games/dead-signal/cover.png",
       "url": "games/dead-signal/index.html",
       "folder": "dead-signal",
       "order": 999,
       "featured": false,
-      "addedAt": "2026-12-25T20:18:11.372Z"
+      "addedAt": "2026-12-26T15:41:56.779Z"
+    },
+    {
+      "id": "son-damla",
+      "name": "Son Damla",
+      "description": "Devasa bir okyanusun suyunun yavaş yavaş çekilmesini konu alan atmosferik bir 3D simülasyon oyunu. Sular boşaldıkça derinlerde gizlenen batık gemiler, antik kalıntılar ve çatlamış deniz tabanı gün yüzüne çıkıyor. Okyanusun son damlasına kadar çekilişine tanıklık ederken, derinliklerdeki unutulmuş dünyayı keşfedebilirsiniz.",
+      "tags": [
+        "3B",
+        "mobil",
+        "skor kaydı"
+      ],
+      "thumbnail": "games/son-damla/cover.png",
+      "url": "games/son-damla/index.html",
+      "folder": "son-damla",
+      "order": 999,
+      "featured": false,
+      "addedAt": "2026-12-26T15:56:05.973Z"
     }
   ]
 }

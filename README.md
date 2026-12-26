@@ -19,10 +19,11 @@ Oyunu klasöre at → tool siteyi otomatik günceller. Kod bilmene gerek yok.
 - Oyun detay penceresi: büyük görsel, açıklama, etiketler, kayıtlı süre, ilk/son oynanma, başlatma sayısı
 - Mevcut iframe oynatıcı korunur: geri, yenile, tam ekran (F), favori, istek listesi, yeni sekmede aç
 - Oyun süresi oynatıcı açıkken otomatik kaydedilir
+- **Otomatik gizlenen üst bar:** oyun açıldıktan 3 saniye sonra üst bar yukarı kayar ve oyun tüm ekranı kaplar; imleç üst kenara geldiğinde bar geri iner
 
 **Oyuncu sistemleri (tamamı LocalStorage, sunucu gerekmez)**
 
-- **Profil:** ad, 8 yerleşik avatardan seçim, seviye, XP çubuğu
+- **Profil:** ad, 8 yerleşik avatardan seçim, **kendi fotoğrafını yükleme** (kare kırpılır + optimize edilir), **profil arka plan resmi**, seviye, XP çubuğu
 - **Başarımlar:** otomatik açılır, XP verir, kilitli/açık durumları ve ilerleme çubuğu gösterilir
 - **İstek Listesi:** favorilerden ayrı, kendi anahtarında saklanır
 - **İstatistikler:** toplam oyun, oynanan oyun, toplam süre, en çok oynanan, favori oyun, başarım yüzdesi, süre dağılımı grafiği
@@ -32,6 +33,8 @@ Oyunu klasöre at → tool siteyi otomatik günceller. Kod bilmene gerek yok.
 **Gezinme**
 
 - Epic Launcher tarzı kabuk: solda sabit kenar menü (Mağaza, Kütüphane, Favoriler, Son Oynananlar, İstek Listesi + "Hızlı Başlat" + Profil, Başarımlar, İstatistikler, Ayarlar), üstte arama + sekmeler + bildirim/hesap
+- Üst bardaki düğmeyle kenar menü daraltılıp genişletilebilir (ikon modu, tercih hatırlanır)
+- Arayüz genelinde hareket dili: görünüm/kart giriş animasyonları, hover mikro etkileşimleri, grafik ve ilerleme çubuğu animasyonları (tamamı "Hareketi Azalt" ile kapanır)
 - Kütüphane kartları: solda kapak, sağda oyuna göre tonlanan panel, etiketler, "Toplam oynanma" ve yuvarlak ▶ butonu; başlık satırında sıralama + ızgara/liste geçişi
 - Klavye: `/` arama, `Esc` kapat, oynatıcıda `F` tam ekran, kartlarda Enter/Space
 - 1920x1080 → mobil dahil tüm ekran boyutları (kenar menü mobilde çekmeceye dönüşür), `prefers-reduced-motion` desteği
@@ -45,10 +48,10 @@ Oyunu klasöre at → tool siteyi otomatik günceller. Kod bilmene gerek yok.
 | `emirix.plays`      | Oyun başına oynanma sayısı |
 | `emirix.tab`        | En son açık görünüm |
 | `emirix.v2.wishlist` | İstek listesi oyun id'leri |
-| `emirix.v2.profile` | `{ name, avatar, since, level }` |
+| `emirix.v2.profile` | `{ name, avatar, since, level, photo, banner }` (photo/banner = sıkıştırılmış veri adresi) |
 | `emirix.v2.achievements` | Açılan başarımlar: `{ id: tarih }` |
 | `emirix.v2.playtime` | Oyun başına `{ seconds, first, last, launches }` |
-| `emirix.v2.settings` | `{ theme, accent, density, reduceMotion }` |
+| `emirix.v2.settings` | `{ theme, accent, density, reduceMotion, layout, sidebar }` |
 | `emirix.v2.notifications` | Bildirim listesi |
 | `emirix.v2.daily`   | Günün oyunu: `{ date, gameId }` |
 | `emirix.v2.sort`    | Seçili sıralama |

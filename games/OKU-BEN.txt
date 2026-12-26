@@ -21,6 +21,13 @@ ADIMLAR:
   3) Siteyi ac:     npm run dev
        (dev aciktken yeni oyun koyarsan otomatik guncellenir)
 
+KAPAK RESMI:
+  Oyun klasorune "cover.png" (veya cover.jpg / thumbnail.png) koy.
+  Baska bir isim kullandiysan game.json icindeki "thumbnail" alanina yaz:
+      "thumbnail": "kapak.jpg"
+  Kapak ekledikten sonra "npm run build" calistir (veya npm run dev aciksa
+  otomatik guncellenir). Kapak yoksa site bas harflerle yer tutucu gosterir.
+
 Klasor ismi ne olursa olsun listelenir.
 Basinda _ olanlar da (ornek oyun gibi) gosterilir.
 

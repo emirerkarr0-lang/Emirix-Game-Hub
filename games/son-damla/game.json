@@ -1,0 +1,13 @@
+{
+  "name": "Son Damla",
+  "description": "Devasa bir okyanusun suyunun yavaş yavaş çekilmesini konu alan atmosferik bir 3D simülasyon oyunu. Sular boşaldıkça derinlerde gizlenen batık gemiler, antik kalıntılar ve çatlamış deniz tabanı gün yüzüne çıkıyor. Okyanusun son damlasına kadar çekilişine tanıklık ederken, derinliklerdeki unutulmuş dünyayı keşfedebilirsiniz.",
+  "tags": [
+    "3B",
+    "mobil",
+    "skor kaydı"
+  ],
+  "entry": "index.html",
+  "thumbnail": "cover.png",
+  "order": 999,
+  "featured": false
+}

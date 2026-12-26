@@ -41,9 +41,9 @@ const state = {
   recent: [],
   plays: {},
   playtime: {},
-  profile: { name: "Oyuncu", avatar: "nova", since: Date.now(), level: 1 },
+  profile: { name: "Oyuncu", avatar: "nova", since: Date.now(), level: 1, photo: "", banner: "" },
   achievements: {},
-  settings: { theme: "dark", accent: "pink", density: "comfortable", reduceMotion: false },
+  settings: { theme: "dark", accent: "pink", density: "comfortable", reduceMotion: false, layout: "grid", sidebar: "full" },
   notifications: [],
   daily: { date: "", gameId: "" },
   openId: null,
@@ -51,7 +51,9 @@ const state = {
   heroIndex: 0,
   heroTimer: null,
   playClock: null,
-  playFrom: 0
+  playFrom: 0,
+  barTimer: null,
+  barPinned: false
 };
 
 /* ---------- localStorage ---------- */
@@ -92,6 +94,14 @@ function avatarSVG(id) {
     "<path d='M9 60c1.6-12.4 11-19.6 23-19.6S53.4 47.6 55 60z' fill='" + a.fg + "' opacity='.82'/>" +
     "<rect x='1' y='1' width='62' height='62' rx='12' fill='none' stroke='" + a.fg + "' stroke-opacity='.3'/>" +
     "</svg>";
+}
+
+/* Yüklenen fotoğraf varsa onu, yoksa yerleşik avatarı gösterir */
+function avatarHTML() {
+  if (state.profile.photo) {
+    return "<img class='avatar-photo' src='" + esc(state.profile.photo) + "' alt='Profil fotoğrafı' />";
+  }
+  return avatarSVG(state.profile.avatar);
 }
 
 /* ---------- Başarımlar ---------- */
@@ -213,15 +223,18 @@ function loadStores() {
   state.playtime = (pt && typeof pt === "object") ? pt : {};
 
   const prof = lsGet(LS.profile, null);
-  state.profile = Object.assign({ name: "Oyuncu", avatar: "nova", since: Date.now(), level: 1 }, prof || {});
+  state.profile = Object.assign({ name: "Oyuncu", avatar: "nova", since: Date.now(), level: 1, photo: "", banner: "" }, prof || {});
   if (!AVATARS.some(a => a.id === state.profile.avatar)) state.profile.avatar = AVATARS[0].id;
+  if (typeof state.profile.photo !== "string" || state.profile.photo.indexOf("data:image/") !== 0) state.profile.photo = "";
+  if (typeof state.profile.banner !== "string" || state.profile.banner.indexOf("data:image/") !== 0) state.profile.banner = "";
 
   const ach = lsGet(LS.achievements, {});
   state.achievements = (ach && typeof ach === "object") ? ach : {};
 
   const st = lsGet(LS.settings, null);
-  state.settings = Object.assign({ theme: "dark", accent: "pink", density: "comfortable", reduceMotion: false, layout: "grid" }, st || {});
+  state.settings = Object.assign({ theme: "dark", accent: "pink", density: "comfortable", reduceMotion: false, layout: "grid", sidebar: "full" }, st || {});
   if (state.settings.layout !== "list") state.settings.layout = "grid";
+  if (state.settings.sidebar !== "rail") state.settings.sidebar = "full";
 
   const nt = lsGet(LS.notifications, []);
   state.notifications = Array.isArray(nt) ? nt.slice(0, 60) : [];
@@ -242,7 +255,13 @@ function saveWishlist() { lsSet(LS.wishlist, Array.from(state.wishlist)); }
 function saveRecent() { lsSet(LS.recent, state.recent); }
 function savePlays() { lsSet(LS.plays, state.plays); }
 function savePlaytime() { lsSet(LS.playtime, state.playtime); }
-function saveProfile() { lsSet(LS.profile, state.profile); }
+function saveProfile() {
+  /* fotoğraf / arka plan veri adresi içerdiği için kota hatası olabilir */
+  try {
+    localStorage.setItem(LS.profile, JSON.stringify(state.profile));
+    return true;
+  } catch (e) { return false; }
+}
 function saveAchievements() { lsSet(LS.achievements, state.achievements); }
 function saveSettings() { lsSet(LS.settings, state.settings); }
 function saveNotifications() { lsSet(LS.notifications, state.notifications.slice(0, 60)); }
@@ -261,7 +280,9 @@ const ICON = {
   trophy: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M7 4h10v4.2a5 5 0 0 1-10 0z'/><path d='M7 5.6H4.4v2.2a3 3 0 0 0 2.8 2.9'/><path d='M17 5.6h2.6v2.2a3 3 0 0 1-2.8 2.9'/><path d='M12 13.2V16.6'/><path d='M8.6 20h6.8'/></svg>",
   star: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linejoin='round' aria-hidden='true'><path d='M12 4.2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z'/></svg>",
   bell: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M18 15.6V10a6 6 0 1 0-12 0v5.6L4.4 18h15.2z'/><path d='M10 21h4'/></svg>",
-  check: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 12.6l4.6 4.4L19 7.4'/></svg>"
+  check: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M5 12.6l4.6 4.4L19 7.4'/></svg>",
+  camera: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M4.4 8.6h2.2l1.3-2.1h8.2l1.3 2.1h2.2a1.4 1.4 0 0 1 1.4 1.4v8.6a1.4 1.4 0 0 1-1.4 1.4H4.4A1.4 1.4 0 0 1 3 18.6V10a1.4 1.4 0 0 1 1.4-1.4z'/><circle cx='12' cy='13.6' r='3.4'/></svg>",
+  image: "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='3.2' y='4.6' width='17.6' height='14.8' rx='2.2'/><circle cx='8.6' cy='9.8' r='1.6'/><path d='M4.4 17.4l4.6-4.4 3.4 3.2 3-2.6 4.2 3.8'/></svg>"
 };
 
 /* ---------- DOM ---------- */
@@ -270,6 +291,7 @@ const $ = s => document.querySelector(s);
 
 const els = {
   navbar: $("#navbar"), brand: $("#brandHome"), navMain: $("#navMain"), burger: $("#navBurger"),
+  sideToggle: $("#sideToggle"),
   searchForm: $("#searchForm"), search: $("#search"), searchClear: $("#searchClear"),
   bell: $("#bellBtn"), bellBadge: $("#bellBadge"), notifPanel: $("#notifPanel"), notifList: $("#notifList"),
   notifEmpty: $("#notifEmpty"), notifMarkAll: $("#notifMarkAll"),
@@ -294,13 +316,13 @@ const els = {
   gridSearch: $("#gridSearch"), emptySearch: $("#emptySearch"),
 
   profileHero: $("#profileHero"), profileName: $("#profileName"), profileSave: $("#profileSave"), avatarPicker: $("#avatarPicker"),
+  photoPreview: $("#photoPreview"), photoPick: $("#photoPick"), photoRemove: $("#photoRemove"), photoFile: $("#photoFile"),
+  bannerPreview: $("#bannerPreview"), bannerPick: $("#bannerPick"), bannerRemove: $("#bannerRemove"), bannerFile: $("#bannerFile"),
   achSub: $("#achSub"), achProgress: $("#achProgress"), achList: $("#achList"),
   statCards: $("#statCards"), playChart: $("#playChart"), statsRecent: $("#statsRecent"),
 
   themeSeg: $("#themeSeg"), accentSeg: $("#accentSeg"), densitySeg: $("#densitySeg"), motionSwitch: $("#motionSwitch"),
   resetProfile: $("#resetProfile"), clearData: $("#clearData"),
-
-  footerCount: $("#footerCount"), footerFav: $("#footerFav"), year: $("#year"),
 
   detailModal: $("#detailModal"), detailArt: $("#detailArt"), detailKicker: $("#detailKicker"),
   detailTitle: $("#detailTitle"), detailDesc: $("#detailDesc"), detailTags: $("#detailTags"),
@@ -311,6 +333,7 @@ const els = {
   confirmOk: $("#confirmOk"), confirmCancel: $("#confirmCancel"),
 
   player: $("#player"), frame: $("#pFrame"), loading: $("#pLoading"),
+  pBar: $("#pBar"), pHot: $("#pHot"),
   pTitle: $("#pTitle"), pMeta: $("#pMeta"), pBack: $("#pBack"), pFav: $("#pFav"), pWish: $("#pWish"),
   pReload: $("#pReload"), pFull: $("#pFull"), pOpen: $("#pOpen"),
 
@@ -406,6 +429,7 @@ function applySettings() {
   root.dataset.density = state.settings.density || "comfortable";
   root.dataset.motion = state.settings.reduceMotion ? "reduced" : "normal";
   root.dataset.layout = state.settings.layout === "list" ? "list" : "grid";
+  root.dataset.side = state.settings.sidebar === "rail" ? "rail" : "full";
 }
 
 function syncSettingsUI() {
@@ -420,6 +444,14 @@ function syncSettingsUI() {
   mark(els.densitySeg, "data-density-opt", state.settings.density);
   mark(els.viewToggle, "data-layout", state.settings.layout === "list" ? "list" : "grid");
   if (els.motionSwitch) els.motionSwitch.setAttribute("aria-checked", String(!!state.settings.reduceMotion));
+
+  if (els.sideToggle) {
+    const rail = state.settings.sidebar === "rail";
+    const label = rail ? "Kenar menüyü genişlet" : "Kenar menüyü daralt";
+    els.sideToggle.setAttribute("aria-expanded", String(!rail));
+    els.sideToggle.setAttribute("aria-label", label);
+    els.sideToggle.title = label;
+  }
 }
 
 /* ---------- Görünüm yönetimi ---------- */
@@ -491,14 +523,11 @@ function renderChrome() {
   setCount("recent", recentGames().length);
 
   const info = levelInfo();
-  if (els.navAvatar) els.navAvatar.innerHTML = avatarSVG(state.profile.avatar);
-  if (els.menuAvatar) els.menuAvatar.innerHTML = avatarSVG(state.profile.avatar);
+  if (els.navAvatar) els.navAvatar.innerHTML = avatarHTML();
+  if (els.menuAvatar) els.menuAvatar.innerHTML = avatarHTML();
   if (els.navLevel) els.navLevel.textContent = String(info.level);
   if (els.menuName) els.menuName.textContent = state.profile.name;
   if (els.menuLevel) els.menuLevel.textContent = "Seviye " + info.level + " · " + info.xp + " XP";
-
-  if (els.footerCount) els.footerCount.textContent = String(state.all.length);
-  if (els.footerFav) els.footerFav.textContent = String(state.favorites.size);
 
   const un = unreadCount();
   if (els.bellBadge) {
@@ -526,13 +555,12 @@ function renderQuickLaunch() {
 
     const art = document.createElement("span");
     art.className = "qrow-art";
-    if (g.thumbnail) {
+    if (g.thumbnail || g.folder) {
       const img = document.createElement("img");
-      img.src = g.thumbnail;
       img.alt = "";
       img.loading = "lazy";
-      img.onerror = () => { img.remove(); art.textContent = initials(g.name); };
-      art.appendChild(img);
+      if (setThumb(img, g, () => { img.remove(); art.textContent = initials(g.name); })) art.appendChild(img);
+      else art.textContent = initials(g.name);
     } else {
       art.textContent = initials(g.name);
     }
@@ -608,6 +636,119 @@ function tintFor(g) {
   return TINTS[h % TINTS.length];
 }
 
+/* ---------- Kapak renginden kart tonu ---------- */
+
+/* Kapak görselinin baskın rengini bulup koyu bir tona çevirir; böylece
+   kartın rengi oyunun kapağıyla aynı renk ailesinden gelir. */
+const tintCache = new Map();
+
+function rgbToHsl(r, g, b) {
+  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h;
+  if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+  else if (max === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+
+function sampleCoverTint(img) {
+  try {
+    const size = 20;
+    const cv = document.createElement("canvas");
+    cv.width = size;
+    cv.height = size;
+    const ctx = cv.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, size, size);
+    const px = ctx.getImageData(0, 0, size, size).data;
+
+    let r = 0, g = 0, b = 0, w = 0;
+    for (let i = 0; i < px.length; i += 4) {
+      const R = px[i] / 255, G = px[i + 1] / 255, B = px[i + 2] / 255;
+      const max = Math.max(R, G, B), min = Math.min(R, G, B);
+      const sat = max === 0 ? 0 : (max - min) / max;
+      const weight = 0.1 + sat * 1.8;      // canlı renkler öne çıksın
+      r += R * weight;
+      g += G * weight;
+      b += B * weight;
+      w += weight;
+    }
+    if (!w) return null;
+
+    const hsl = rgbToHsl(r / w, g / w, b / w);
+    const h = Math.round(hsl[0] * 360);
+    const s = Math.round(Math.min(0.6, Math.max(0.18, hsl[1])) * 100);
+    return ["hsl(" + h + " " + s + "% 17%)", "hsl(" + h + " " + s + "% 9%)"];
+  } catch (e) {
+    return null;
+  }
+}
+
+function requestCoverTint(g, cb) {
+  const list = thumbList(g);
+  if (!list.length) return;
+  const key = list[0];
+  if (tintCache.has(key)) {
+    const cached = tintCache.get(key);
+    if (cached) cb(cached);
+    return;
+  }
+
+  let i = 0;
+  const tryNext = () => {
+    if (i >= list.length) { tintCache.set(key, null); return; }
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      const t = sampleCoverTint(img);
+      tintCache.set(key, t);
+      if (t) cb(t);
+    };
+    img.onerror = tryNext;
+    img.src = list[i++];
+  };
+  tryNext();
+}
+
+/* Kapak görseli yükleme: manifest'te thumbnail boş kalmış olsa bile
+   games/<klasör>/cover.* dosyaları sırayla denenir. */
+const THUMB_CANDIDATES = ["cover.png", "cover.jpg", "cover.jpeg", "cover.webp"];
+
+function thumbList(g) {
+  const list = [];
+  if (g.thumbnail) list.push(g.thumbnail);
+  if (g.folder) {
+    const dir = "games/" + encodeURIComponent(g.folder) + "/";
+    THUMB_CANDIDATES.forEach(n => {
+      const u = dir + n;
+      if (list.indexOf(u) < 0) list.push(u);
+    });
+  }
+  return list;
+}
+
+function setThumb(img, g, onFail) {
+  const list = thumbList(g);
+  if (!list.length) {
+    if (onFail) onFail();
+    return false;
+  }
+  let i = 0;
+  img.onerror = () => {
+    i += 1;
+    if (i < list.length) { img.src = list[i]; return; }
+    img.onerror = null;
+    img.remove();
+    if (onFail) onFail();
+  };
+  img.src = list[0];
+  return true;
+}
+
 function artBox(g, cls) {
   const box = document.createElement("div");
   box.className = cls;
@@ -619,14 +760,13 @@ function artBox(g, cls) {
     box.appendChild(span);
   };
 
-  if (g.thumbnail) {
+  if (g.thumbnail || g.folder) {
     const img = document.createElement("img");
-    img.src = g.thumbnail;
     img.alt = g.name + " kapak görseli";
     img.loading = "lazy";
     img.decoding = "async";
-    img.onerror = () => { img.remove(); fallback(); };
-    box.appendChild(img);
+    if (setThumb(img, g, fallback)) box.appendChild(img);
+    else fallback();
   } else {
     fallback();
   }
@@ -653,6 +793,12 @@ function card(g) {
   c.setAttribute("aria-label", g.name + " detaylarını aç");
   c.style.setProperty("--tint", tint[0]);
   c.style.setProperty("--tint-2", tint[1]);
+
+  /* Kapak yüklenince kartın tonu kapağın rengine döner */
+  requestCoverTint(g, (t) => {
+    c.style.setProperty("--tint", t[0]);
+    c.style.setProperty("--tint-2", t[1]);
+  });
 
   const art = artBox(g, "gcard-art");
 
@@ -830,9 +976,9 @@ function renderCards(host, list, emptyHost, emptySpec) {
 
   list.forEach((g, i) => {
     const c = card(g);
-    if (motionOK() && i < 12) {
+    if (motionOK() && i < 24) {
       c.classList.add("card-anim");
-      c.style.animationDelay = (i * 28) + "ms";
+      c.style.animationDelay = (Math.min(i, 14) * 28) + "ms";
     }
     host.appendChild(c);
   });
@@ -897,13 +1043,11 @@ function renderHero() {
     const slide = document.createElement("article");
     slide.className = "hero-slide" + (i === state.heroIndex ? " is-active" : "");
 
-    if (g.thumbnail) {
+    if (g.thumbnail || g.folder) {
       const img = document.createElement("img");
       img.className = "hero-art";
-      img.src = g.thumbnail;
       img.alt = g.name + " görseli";
-      img.onerror = () => img.remove();
-      slide.appendChild(img);
+      if (setThumb(img, g, null)) slide.appendChild(img);
     }
 
     const shade = document.createElement("div");
@@ -1070,13 +1214,15 @@ function renderContinue() {
   els.continueSection.hidden = false;
   els.continueRow.innerHTML = "";
 
-  list.forEach(g => {
+  list.forEach((g, i) => {
     const rec = state.recent.find(r => r.id === g.id);
     const sec = playSeconds(g.id);
     const bits = [];
     if (rec) bits.push(timeAgo(rec.at));
     if (sec > 0) bits.push(fmtTime(sec));
-    els.continueRow.appendChild(miniCard(g, bits.length ? bits.join(" · ") : "Devam et"));
+    const m = miniCard(g, bits.length ? bits.join(" · ") : "Devam et");
+    if (motionOK() && i < 10) m.style.animationDelay = (i * 45) + "ms";
+    els.continueRow.appendChild(m);
   });
 }
 
@@ -1347,23 +1493,20 @@ function fillDetail() {
   els.detailArt.className = "detail-art";
   els.detailArt.innerHTML = "";
 
-  if (g.thumbnail) {
-    const img = document.createElement("img");
-    img.src = g.thumbnail;
-    img.alt = g.name + " görseli";
-    img.onerror = () => {
-      img.remove();
-      els.detailArt.classList.add("is-ph");
-      const s = document.createElement("span");
-      s.textContent = initials(g.name);
-      els.detailArt.appendChild(s);
-    };
-    els.detailArt.appendChild(img);
-  } else {
+  const placeholder = () => {
     els.detailArt.classList.add("is-ph");
     const s = document.createElement("span");
     s.textContent = initials(g.name);
     els.detailArt.appendChild(s);
+  };
+
+  if (g.thumbnail || g.folder) {
+    const img = document.createElement("img");
+    img.alt = g.name + " görseli";
+    if (setThumb(img, g, placeholder)) els.detailArt.appendChild(img);
+    else placeholder();
+  } else {
+    placeholder();
   }
 
   els.detailKicker.textContent = (g.tags && g.tags.length) ? g.tags.join(" · ") : "Oyun";
@@ -1468,6 +1611,44 @@ function syncPlayerButtons() {
   els.pWish.setAttribute("aria-label", els.pWish.title);
 }
 
+/* ---------- Oynatıcı üst barı: otomatik gizlenme ---------- */
+
+const PLAYER_BAR_DELAY = 3000;
+const PLAYER_BAR_ZONE = 72;
+
+function clearPlayerBarTimer() {
+  if (state.barTimer) { clearTimeout(state.barTimer); state.barTimer = null; }
+}
+
+function showPlayerBar(pin) {
+  if (els.pBar) els.pBar.classList.remove("is-hidden");
+  if (pin) {
+    state.barPinned = true;
+    clearPlayerBarTimer();
+  }
+}
+
+function schedulePlayerBarHide() {
+  clearPlayerBarTimer();
+  if (state.barPinned) return;
+  state.barTimer = setTimeout(() => {
+    state.barTimer = null;
+    if (state.barPinned) return;
+    if (els.pBar) els.pBar.classList.add("is-hidden");
+  }, PLAYER_BAR_DELAY);
+}
+
+function releasePlayerBar() {
+  state.barPinned = false;
+  schedulePlayerBarHide();
+}
+
+function resetPlayerBar() {
+  clearPlayerBarTimer();
+  state.barPinned = false;
+  if (els.pBar) els.pBar.classList.remove("is-hidden");
+}
+
 function openGame(g, opts) {
   opts = opts || {};
   state.openId = g.id;
@@ -1500,6 +1681,9 @@ function openGame(g, opts) {
   closeMenus();
   syncPlayerButtons();
 
+  resetPlayerBar();
+  schedulePlayerBarHide();
+
   startPlayClock(g.id);
   checkAchievements();
   renderChrome();
@@ -1524,6 +1708,7 @@ function closeGame(opts) {
   els.frame.src = "about:blank";
   els.loading.classList.remove("hidden");
   state.openId = null;
+  resetPlayerBar();
 
   if (els.detailModal.hidden) document.body.classList.remove("is-locked");
 
@@ -1635,10 +1820,39 @@ function renderProfile() {
   const info = levelInfo();
 
   els.profileHero.innerHTML = "";
+  els.profileHero.classList.toggle("has-cover", !!state.profile.banner);
+
+  if (state.profile.banner) {
+    const cover = document.createElement("div");
+    cover.className = "profile-cover";
+    cover.style.backgroundImage = "url(\"" + state.profile.banner + "\")";
+    els.profileHero.appendChild(cover);
+
+    const shade = document.createElement("div");
+    shade.className = "profile-cover-shade";
+    els.profileHero.appendChild(shade);
+  }
+
+  const coverBtn = document.createElement("button");
+  coverBtn.type = "button";
+  coverBtn.className = "profile-cover-btn";
+  coverBtn.innerHTML = ICON.image + "<span>" + (state.profile.banner ? "Arka planı değiştir" : "Arka plan ekle") + "</span>";
+  coverBtn.onclick = () => pickImage("banner");
+  els.profileHero.appendChild(coverBtn);
 
   const av = document.createElement("div");
   av.className = "profile-avatar";
-  av.innerHTML = avatarSVG(state.profile.avatar);
+  av.innerHTML = avatarHTML();
+
+  const avEdit = document.createElement("button");
+  avEdit.type = "button";
+  avEdit.className = "profile-avatar-edit";
+  avEdit.title = "Profil fotoğrafı yükle";
+  avEdit.setAttribute("aria-label", "Profil fotoğrafı yükle");
+  avEdit.innerHTML = ICON.camera;
+  avEdit.onclick = () => pickImage("photo");
+  av.appendChild(avEdit);
+
   els.profileHero.appendChild(av);
 
   const right = document.createElement("div");
@@ -1701,6 +1915,7 @@ function renderProfile() {
       b.innerHTML = avatarSVG(a.id);
       b.onclick = () => {
         state.profile.avatar = a.id;
+        state.profile.photo = "";
         saveProfile();
         renderChrome();
         renderProfile();
@@ -1709,6 +1924,184 @@ function renderProfile() {
       els.avatarPicker.appendChild(b);
     });
   }
+
+  renderProfileMedia();
+}
+
+/* ---------- Profil fotoğrafı / arka plan ---------- */
+
+/* Sıkıştırma hedefleri: tarayıcı depolamasını doldurmamak için hem çözünürlük
+   hem de dosya ağırlığı sınırlı tutulur. Görsel hedef boyuta ulaşana kadar
+   önce kalite, sonra çözünürlük kademeli olarak düşürülür. */
+const IMAGE_SPECS = {
+  photo: { maxW: 192, maxH: 192, square: true, quality: 0.72, minQuality: 0.4, maxBytes: 24 * 1024 },
+  banner: { maxW: 1024, maxH: 512, square: false, quality: 0.68, minQuality: 0.38, maxBytes: 90 * 1024 }
+};
+
+function renderProfileMedia() {
+  if (els.photoPreview) {
+    els.photoPreview.innerHTML = state.profile.photo
+      ? "<img src='" + esc(state.profile.photo) + "' alt='Profil fotoğrafı önizleme' />"
+      : avatarSVG(state.profile.avatar);
+  }
+  if (els.photoRemove) els.photoRemove.hidden = !state.profile.photo;
+
+  if (els.bannerPreview) {
+    els.bannerPreview.classList.toggle("is-empty", !state.profile.banner);
+    els.bannerPreview.innerHTML = state.profile.banner
+      ? "<img src='" + esc(state.profile.banner) + "' alt='Arka plan önizleme' />"
+      : "<span>Arka plan yok</span>";
+  }
+  if (els.bannerRemove) els.bannerRemove.hidden = !state.profile.banner;
+}
+
+function pickImage(kind) {
+  const input = kind === "photo" ? els.photoFile : els.bannerFile;
+  if (!input) return;
+  input.value = "";
+  input.click();
+}
+
+/* Görseli ortadan kare kırpar (fotoğraf) veya oranını korur (arka plan),
+   yeniden boyutlandırır ve hedef boyuta kadar sıkıştırır. */
+let webpSupport = null;
+
+function supportsWebp() {
+  if (webpSupport !== null) return webpSupport;
+  try {
+    const c = document.createElement("canvas");
+    c.width = 1;
+    c.height = 1;
+    webpSupport = c.toDataURL("image/webp").indexOf("data:image/webp") === 0;
+  } catch (e) { webpSupport = false; }
+  return webpSupport;
+}
+
+function dataUrlBytes(dataUrl) {
+  const comma = String(dataUrl).indexOf(",");
+  if (comma < 0) return String(dataUrl).length;
+  return Math.round(((String(dataUrl).length - comma - 1) * 3) / 4);
+}
+
+function encodeCanvas(canvas, quality) {
+  if (supportsWebp()) {
+    const webp = canvas.toDataURL("image/webp", quality);
+    if (webp.indexOf("data:image/webp") === 0) return webp;
+  }
+  return canvas.toDataURL("image/jpeg", quality);
+}
+
+function imageToDataURL(img, spec) {
+  const nw = img.naturalWidth || img.width;
+  const nh = img.naturalHeight || img.height;
+  if (!nw || !nh) throw new Error("Görsel boyutu okunamadı");
+
+  let sx = 0, sy = 0, sw = nw, sh = nh;
+  if (spec.square) {
+    const side = Math.min(nw, nh);
+    sx = (nw - side) / 2;
+    sy = (nh - side) / 2;
+    sw = side;
+    sh = side;
+  }
+
+  const fit = Math.min(1, spec.maxW / sw, spec.maxH / sh);
+  const baseW = Math.max(1, Math.round(sw * fit));
+  const baseH = Math.max(1, Math.round(sh * fit));
+
+  let scale = 1;
+  let quality = spec.quality;
+  let last = "";
+
+  for (let step = 0; step < 12; step++) {
+    const w = Math.max(24, Math.round(baseW * scale));
+    const h = Math.max(24, Math.round(baseH * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas kullanılamıyor");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+
+    last = encodeCanvas(canvas, quality);
+    if (last.indexOf("data:image/") !== 0) throw new Error("Görsel kodlanamadı");
+
+    if (dataUrlBytes(last) <= spec.maxBytes) return last;
+
+    /* önce kaliteyi, o bitince çözünürlüğü düşür */
+    if (quality > spec.minQuality) {
+      quality = Math.max(spec.minQuality, quality - 0.1);
+    } else if (scale > 0.3) {
+      scale *= 0.78;
+    } else {
+      break;
+    }
+  }
+
+  return last;
+}
+
+function handleImageFile(kind, file) {
+  if (!file) return;
+
+  if (!/^image\//i.test(file.type || "")) {
+    toast("Resim seçilmedi", "JPG, PNG veya WebP bir dosya seç.", "", "alert");
+    return;
+  }
+  if (file.size > 12 * 1024 * 1024) {
+    toast("Dosya çok büyük", "12 MB altındaki bir görsel seç.", "", "alert");
+    return;
+  }
+
+  const spec = IMAGE_SPECS[kind];
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    let data = "";
+    try {
+      data = imageToDataURL(img, spec);
+    } catch (e) {
+      toast("Görsel işlenemedi", "Bu dosya kullanılamadı.", "", "alert");
+      return;
+    }
+
+    const previous = state.profile[kind];
+    state.profile[kind] = data;
+    if (!saveProfile()) {
+      state.profile[kind] = previous;
+      toast("Kaydedilemedi", "Tarayıcı depolaması dolu olabilir. Daha küçük bir görsel dene.", "", "alert");
+      return;
+    }
+
+    renderChrome();
+    renderProfile();
+    toast(
+      kind === "photo" ? "Profil fotoğrafı güncellendi" : "Arka plan resmi güncellendi",
+      "Otomatik sıkıştırıldı · " + Math.max(1, Math.round(dataUrlBytes(data) / 1024)) + " KB",
+      "", "check"
+    );
+  };
+
+  img.onerror = () => {
+    URL.revokeObjectURL(url);
+    toast("Görsel okunamadı", "Dosya bozuk olabilir.", "", "alert");
+  };
+
+  img.src = url;
+}
+
+function clearProfileImage(kind) {
+  if (!state.profile[kind]) return;
+  state.profile[kind] = "";
+  saveProfile();
+  renderChrome();
+  renderProfile();
+  toast(kind === "photo" ? "Profil fotoğrafı kaldırıldı" : "Arka plan resmi kaldırıldı", "", "", "check");
 }
 
 /* ---------- Başarımlar görünümü ---------- */
@@ -1897,6 +2290,10 @@ function setSetting(key, value) {
   if (key === "reduceMotion" && value) clearInterval(state.heroTimer);
 }
 
+function toggleSideRail() {
+  setSetting("sidebar", state.settings.sidebar === "rail" ? "full" : "rail");
+}
+
 async function resetProfile() {
   const ok = await askConfirm({
     title: "Profil sıfırlansın mı?",
@@ -1905,7 +2302,7 @@ async function resetProfile() {
   });
   if (!ok) return;
 
-  state.profile = { name: "Oyuncu", avatar: AVATARS[0].id, since: Date.now(), level: levelInfo().level };
+  state.profile = { name: "Oyuncu", avatar: AVATARS[0].id, since: Date.now(), level: levelInfo().level, photo: "", banner: "" };
   saveProfile();
   renderChrome();
   renderView();
@@ -1930,8 +2327,8 @@ async function clearLocalData() {
   state.achievements = {};
   state.notifications = [];
   state.daily = { date: "", gameId: "" };
-  state.profile = { name: "Oyuncu", avatar: AVATARS[0].id, since: Date.now(), level: 1 };
-  state.settings = { theme: "dark", accent: "pink", density: "comfortable", reduceMotion: false, layout: "grid" };
+  state.profile = { name: "Oyuncu", avatar: AVATARS[0].id, since: Date.now(), level: 1, photo: "", banner: "" };
+  state.settings = { theme: "dark", accent: "pink", density: "comfortable", reduceMotion: false, layout: "grid", sidebar: "full" };
   state.tag = "all";
   state.query = "";
   if (els.search) els.search.value = "";
@@ -2088,7 +2485,11 @@ async function load() {
 /* ---------- Başlat ---------- */
 
 function init() {
-  if (els.year) els.year.textContent = String(new Date().getFullYear());
+  /* Daraltılmış menüde ipucu için başlıklar */
+  document.querySelectorAll(".side-item").forEach(btn => {
+    const label = btn.querySelector("span");
+    if (label && !btn.title) btn.title = label.textContent.trim();
+  });
 
   loadStores();
   applySettings();
@@ -2125,6 +2526,7 @@ function init() {
   if (els.bell) els.bell.onclick = (e) => { e.stopPropagation(); togglePanel(els.notifPanel, els.bell); };
   if (els.profileBtn) els.profileBtn.onclick = (e) => { e.stopPropagation(); togglePanel(els.profileMenu, els.profileBtn); };
   if (els.burger) els.burger.onclick = (e) => { e.stopPropagation(); toggleSidebar(); };
+  if (els.sideToggle) els.sideToggle.onclick = () => toggleSideRail();
   if (els.sideBackdrop) els.sideBackdrop.onclick = () => closeMenus();
 
   if (els.notifMarkAll) {
@@ -2199,6 +2601,39 @@ function init() {
     if (state.openId) els.loading.classList.add("hidden");
   });
 
+  /* Oynatıcı üst barı: 3 sn sonra yukarı kayar, imleç üste gelince geri iner */
+  if (els.player) {
+    const pinBar = () => showPlayerBar(true);
+
+    if (els.pHot) {
+      els.pHot.addEventListener("mouseenter", pinBar);
+      els.pHot.addEventListener("mousemove", pinBar);
+      els.pHot.addEventListener("mouseleave", releasePlayerBar);
+      els.pHot.addEventListener("pointerdown", (e) => {
+        if (e.pointerType === "touch") {
+          state.barPinned = false;
+          showPlayerBar(false);
+          schedulePlayerBarHide();
+        } else {
+          pinBar();
+        }
+      });
+    }
+
+    if (els.pBar) {
+      els.pBar.addEventListener("mouseenter", pinBar);
+      els.pBar.addEventListener("mouseleave", releasePlayerBar);
+      els.pBar.addEventListener("focusin", pinBar);
+      els.pBar.addEventListener("focusout", releasePlayerBar);
+    }
+
+    els.player.addEventListener("mousemove", (e) => {
+      if (e.clientY <= PLAYER_BAR_ZONE) pinBar();
+      else if (state.barPinned) releasePlayerBar();
+      else schedulePlayerBarHide();
+    });
+  }
+
   /* Profil */
   if (els.profileSave) {
     els.profileSave.onclick = () => {
@@ -2213,6 +2648,22 @@ function init() {
   if (els.profileName) {
     els.profileName.addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); if (els.profileSave) els.profileSave.click(); }
+    });
+  }
+
+  /* Profil fotoğrafı + arka plan resmi */
+  if (els.photoPick) els.photoPick.onclick = () => pickImage("photo");
+  if (els.bannerPick) els.bannerPick.onclick = () => pickImage("banner");
+  if (els.photoRemove) els.photoRemove.onclick = () => clearProfileImage("photo");
+  if (els.bannerRemove) els.bannerRemove.onclick = () => clearProfileImage("banner");
+  if (els.photoFile) {
+    els.photoFile.addEventListener("change", (e) => {
+      handleImageFile("photo", e.target.files && e.target.files[0]);
+    });
+  }
+  if (els.bannerFile) {
+    els.bannerFile.addEventListener("change", (e) => {
+      handleImageFile("banner", e.target.files && e.target.files[0]);
     });
   }
 

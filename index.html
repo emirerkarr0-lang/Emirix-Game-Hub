@@ -130,6 +130,13 @@
       <header class="navbar" id="navbar">
         <div class="nav-inner">
 
+          <button class="nav-icon nav-side-toggle" id="sideToggle" type="button" aria-label="Kenar menüyü daralt" aria-expanded="true" title="Kenar menüyü daralt">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3.2" y="4.2" width="17.6" height="15.6" rx="2.2" />
+              <path d="M9.4 4.6v14.8" />
+            </svg>
+          </button>
+
           <form class="nav-search" id="searchForm" role="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
               <circle cx="11" cy="11" r="6.8" /><path d="M20 20l-3.6-3.6" />
@@ -334,6 +341,42 @@
             </div>
           </section>
           <section class="section">
+            <div class="lib-head">
+              <div class="lib-title">Profil Fotoğrafı</div>
+              <span class="lib-sub-inline">Kendi fotoğrafını yükle</span>
+            </div>
+            <div class="media-row">
+              <div class="media-preview media-preview-avatar" id="photoPreview"></div>
+              <div class="media-actions">
+                <div class="media-btns">
+                  <button class="btn btn-primary" id="photoPick" type="button">Fotoğraf Yükle</button>
+                  <button class="btn btn-ghost" id="photoRemove" type="button" hidden>Kaldır</button>
+                </div>
+                <input id="photoFile" type="file" accept="image/*" hidden aria-label="Profil fotoğrafı seç" />
+                <p class="media-hint">JPG, PNG veya WebP · otomatik kare kırpılır, sıkıştırılır ve en fazla 24 KB olur.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
+            <div class="lib-head">
+              <div class="lib-title">Profil Arka Planı</div>
+              <span class="lib-sub-inline">Profil kartının arkasına görsel koy</span>
+            </div>
+            <div class="media-row">
+              <div class="media-preview media-preview-banner is-empty" id="bannerPreview"></div>
+              <div class="media-actions">
+                <div class="media-btns">
+                  <button class="btn btn-primary" id="bannerPick" type="button">Resim Yükle</button>
+                  <button class="btn btn-ghost" id="bannerRemove" type="button" hidden>Kaldır</button>
+                </div>
+                <input id="bannerFile" type="file" accept="image/*" hidden aria-label="Arka plan resmi seç" />
+                <p class="media-hint">Geniş görseller (16:6) en iyi görünür · otomatik sıkıştırılır ve en fazla 90 KB olur.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="section">
             <div class="lib-head"><div class="lib-title">Avatar Seç</div></div>
             <div class="avatar-picker" id="avatarPicker"></div>
           </section>
@@ -442,40 +485,6 @@
           </section>
         </section>
       </main>
-
-      <!-- ============ ALT BİLGİ ============ -->
-      <footer class="site-footer">
-        <div class="footer-inner">
-          <div class="footer-brand">
-            <img class="footer-logo" src="assets/logo.png" alt="EMIRIX GAME HUB" />
-            <div>
-              <strong>EMIRIX GAME HUB</strong>
-              <p>PC oyun kütüphanesi. Oyunlarını tek bir yerde keşfet, favorilerine ekle ve kaldığın yerden devam et.</p>
-            </div>
-          </div>
-
-          <nav class="footer-col" aria-label="Keşfet bağlantıları">
-            <span class="footer-h">Mağaza</span>
-            <button type="button" data-view="discover">Keşfet</button>
-            <button type="button" data-view="library">Kütüphane</button>
-            <button type="button" data-view="favorites">Favoriler</button>
-            <button type="button" data-view="recent">Son Oynananlar</button>
-          </nav>
-
-          <nav class="footer-col" aria-label="Oyuncu bağlantıları">
-            <span class="footer-h">Oyuncu</span>
-            <button type="button" data-view="profile">Profil</button>
-            <button type="button" data-view="achievements">Başarımlar</button>
-            <button type="button" data-view="wishlist">İstek Listesi</button>
-            <button type="button" data-view="settings">Ayarlar</button>
-          </nav>
-        </div>
-
-        <div class="footer-bottom">
-          <span>© <span id="year">2026</span> EMIRIX GAME HUB — Tüm hakları saklıdır.</span>
-          <span><b id="footerCount">0</b> oyun · <b id="footerFav">0</b> favori</span>
-        </div>
-      </footer>
     </div>
   </div>
 
@@ -522,7 +531,7 @@
 
   <!-- ============ OYUN OYNATICI ============ -->
   <div class="player" id="player" hidden role="dialog" aria-modal="true" aria-label="Oyun oynatıcı">
-    <div class="player-bar">
+    <div class="player-bar" id="pBar">
       <button class="pbtn" id="pBack" type="button" title="Geri (Esc)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19l-7-7 7-7" /></svg>
         <span>Geri</span>
@@ -570,6 +579,8 @@
         </a>
       </div>
     </div>
+
+    <div class="player-hotzone" id="pHot" aria-hidden="true"></div>
 
     <div class="player-stage">
       <iframe id="pFrame" src="about:blank" title="Oyun alanı"

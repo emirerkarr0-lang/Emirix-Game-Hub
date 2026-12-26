@@ -73,6 +73,17 @@ function send(res, status, body, type) {
   res.end(body);
 }
 
+/* Uzantisi yanlis olsa bile (ornek: .png uzantili JPEG) dogru icerik tipini bulur */
+function sniffImageType(file, buf, fallback) {
+  if (!/\.(png|jpe?g|webp|gif|avif|bmp)$/i.test(file)) return fallback;
+  if (buf.length > 3 && buf[0] === 0xFF && buf[1] === 0xD8 && buf[2] === 0xFF) return "image/jpeg";
+  if (buf.length > 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4E && buf[3] === 0x47) return "image/png";
+  if (buf.length > 12 && buf.slice(0, 4).toString("latin1") === "RIFF" && buf.slice(8, 12).toString("latin1") === "WEBP") return "image/webp";
+  if (buf.length > 3 && buf.slice(0, 3).toString("latin1") === "GIF") return "image/gif";
+  if (buf.length > 2 && buf.slice(0, 2).toString("latin1") === "BM") return "image/bmp";
+  return fallback;
+}
+
 const server = http.createServer((req, res) => {
   let urlPath = decodeURIComponent(req.url.split("?")[0]);
   if (urlPath === "/") urlPath = "/index.html";
@@ -97,7 +108,7 @@ const server = http.createServer((req, res) => {
     fs.readFile(file, (e2, data) => {
       if (e2) return send(res, 500, "500 - Okunamadi");
       res.writeHead(200, {
-        "Content-Type": MIME[ext] || "application/octet-stream",
+        "Content-Type": sniffImageType(file, data, MIME[ext] || "application/octet-stream"),
         "Cache-Control": "no-cache"
       });
       res.end(data);
