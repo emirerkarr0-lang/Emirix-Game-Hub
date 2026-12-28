@@ -1182,25 +1182,53 @@ main {
 
 .newest {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  background: var(--bg-2);
+  /* Kapak solda sınırlı genişlikte (en fazla 620px), bilgiler sağda;
+     yer daralırsa kapak küçülür, metin kolonu en az 320px kalır */
+  grid-template-columns: minmax(0, 620px) minmax(320px, 1fr);
+  /* Kartın tonu kapağın renginden gelir (normal oyun kartlarındaki gibi) */
+  background: linear-gradient(135deg, var(--tint, #1E1E23) 0%, var(--tint-2, #17171B) 100%);
   border-radius: var(--r-lg);
   overflow: hidden;
+  isolation: isolate;
 }
 
+/* Kapak fotoğrafı: 16:9 oranı korunur, genişlik 620px ile sınırlı;
+   sağ kenarı karta doğru gradyanla erir (kırpılmadan tamamı görünür) */
 .newest-art {
   position: relative;
-  min-height: 260px;
+  width: 100%;
+  max-width: 620px;
+  aspect-ratio: 16 / 9;
+  align-self: center;
   background: #0D0D11;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 66%, rgba(0, 0, 0, .55) 86%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 66%, rgba(0, 0, 0, .55) 86%, transparent 100%);
 }
 
-.newest-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Kapak üzerine binen hafif karartma (kart tonuyla bütünleşir) */
+.newest-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(6, 6, 10, .06) 0%, rgba(6, 6, 10, .34) 100%),
+    linear-gradient(180deg, rgba(6, 6, 10, .04) 0%, rgba(6, 6, 10, .28) 100%);
+}
+
+.newest-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 
 .newest-art.is-ph {
   display: grid;
   place-items: center;
   background: linear-gradient(150deg, #1B1B21 0%, #22222A 100%);
-  font-size: 44px;
+  font-size: 64px;
   font-weight: 800;
   color: #3D3D48;
 }
@@ -1223,7 +1251,7 @@ main {
   color: var(--accent);
 }
 
-.newest-title { margin-top: 12px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.newest-title { margin-top: 12px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 
 .newest-desc {
   margin-top: 12px;
@@ -2347,9 +2375,15 @@ body::before {
   .hero { height: clamp(420px, 58vh, 600px); }
   .hero-desc { font-size: 12.5px; -webkit-line-clamp: 2; }
   .hero-content { padding: 0 24px 32px; }
-  .newest { grid-template-columns: 1fr; }
-  .newest-art { min-height: 200px; aspect-ratio: 16 / 9; }
+  .newest { grid-template-columns: minmax(0, 1fr); }
+  /* Tek kolonda kapak üstte: alt kenarı yazıya doğru gradyanla erir */
+  .newest-art {
+    max-width: none;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 72%, rgba(0, 0, 0, .5) 90%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 72%, rgba(0, 0, 0, .5) 90%, transparent 100%);
+  }
   .newest-body { padding: 24px; }
+  .newest-title { font-size: 22px; }
   .chart-row { grid-template-columns: 130px minmax(0, 1fr) 68px; }
 }
 

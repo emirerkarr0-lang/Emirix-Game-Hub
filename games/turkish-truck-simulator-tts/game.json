@@ -1,0 +1,12 @@
+{
+  "name": "Turkish Truck Simulator TTS",
+  "description": "İstanbul’un eşsiz Boğaz manzarasından Ankara’nın uçsuz bucaksız yollarına kadar Türkiye’nin simgeleşmiş güzergahlarında direksiyon salla. Güneşin batışına karşı otoyolda süzülürken, hem şehrin ışıklarını hem de uzun yolun özgürlüğünü hisset!",
+  "tags": [
+    "oyun"
+  ],
+  "entry": "index.html",
+  "thumbnail": "",
+  "video": "",
+  "order": 999,
+  "featured": false
+}

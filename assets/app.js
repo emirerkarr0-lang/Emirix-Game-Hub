@@ -1303,6 +1303,15 @@ function renderNewest() {
   els.newestSection.hidden = false;
   els.newestCard.innerHTML = "";
 
+  /* Kartın tonu kapağın renginden gelir (normal oyun kartlarındaki gibi) */
+  const tint = tintFor(g);
+  els.newestCard.style.setProperty("--tint", tint[0]);
+  els.newestCard.style.setProperty("--tint-2", tint[1]);
+  requestCoverTint(g, (t) => {
+    els.newestCard.style.setProperty("--tint", t[0]);
+    els.newestCard.style.setProperty("--tint-2", t[1]);
+  });
+
   els.newestCard.appendChild(artBox(g, "newest-art"));
 
   const body = document.createElement("div");

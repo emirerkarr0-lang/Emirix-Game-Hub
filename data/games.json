@@ -1,7 +1,7 @@
 {
   "siteName": "Emirix Game Hub",
-  "generatedAt": "2026-12-28T16:32:25.756Z",
-  "count": 6,
+  "generatedAt": "2026-12-28T18:47:59.007Z",
+  "count": 7,
   "games": [
     {
       "id": "acik-deniz",
@@ -85,6 +85,21 @@
       "order": 999,
       "featured": false,
       "addedAt": "2026-12-26T20:47:47.199Z"
+    },
+    {
+      "id": "turkish-truck-simulator-tts",
+      "name": "Turkish Truck Simulator TTS",
+      "description": "İstanbul’un eşsiz Boğaz manzarasından Ankara’nın uçsuz bucaksız yollarına kadar Türkiye’nin simgeleşmiş güzergahlarında direksiyon salla. Güneşin batışına karşı otoyolda süzülürken, hem şehrin ışıklarını hem de uzun yolun özgürlüğünü hisset!",
+      "tags": [
+        "oyun"
+      ],
+      "thumbnail": "games/turkish-truck-simulator-tts/cover.png",
+      "video": "",
+      "url": "games/turkish-truck-simulator-tts/index.html",
+      "folder": "turkish-truck-simulator-tts",
+      "order": 999,
+      "featured": false,
+      "addedAt": "2026-12-28T18:43:51.229Z"
     },
     {
       "id": "ultimate-football",
