@@ -1,0 +1,12 @@
+{
+  "name": "Ultimate FootBall",
+  "description": "ULTIMATE FOOTBALL 25, gece stadyumu atmosferinde hızlı tempolu maçlara çıkıp çalımlar, paslar ve kritik gollerle rakibini alt etmeye odaklanan pratik bir futbol oyunudur.",
+  "tags": [
+    "oyun"
+  ],
+  "entry": "index.html",
+  "thumbnail": "",
+  "video": "",
+  "order": 999,
+  "featured": false
+}

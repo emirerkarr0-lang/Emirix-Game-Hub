@@ -10,7 +10,7 @@ Oyunu klasöre at → tool siteyi otomatik günceller. Kod bilmene gerek yok.
 - Koyu, sinematik PC oyun mağazası arayüzü (Epic Games Store yaklaşımı, tamamen özgün EMIRIX kimliği)
 - **Öne çıkanlar carousel'i:** geniş oyun görselleri, gradient okunabilirlik katmanı, OYNA / Detaylar, nokta göstergeleri ve ileri-geri kontrolleri
 - **Tanıtım videosu:** oyun klasörüne `cover.mp4` (veya `video.mp4` / `trailer.mp4`) koyarsan hero slaytında ve oyunun detay ekranında sessiz olarak oynar; videoya ya da 🔊 düğmesine tıklayınca sesi açılır, video bitene kadar slayt değişmez, bittikten sonra 5 sn kapak fotoğrafı görünür
-- **Günün Oyunu:** tarihe göre deterministik seçilir, gün içinde değişmez
+- **Yeni Eklenen Oyun:** kütüphaneye en son eklenen oyun (`addedAt` alanı en yeni olan) öne çıkarılır; yeni oyun eklenince bildirim düşer
 - **Devam Et:** en son oynadığın oyunlara hızlı dönüş
 - **Tüm Oyunlar:** oyun sayısı, sıralama (önerilen / A-Z / Z-A / en yeni / en çok oynanan), arama ve responsive ızgara
 - Oyun kartları: sağ tarafta sola doğru gradyanla kararan kapak, solda başlık/süre, sağ üstte favori, sağ altta OYNA; kart tonu kapağın renginden gelir
@@ -27,7 +27,7 @@ Oyunu klasöre at → tool siteyi otomatik günceller. Kod bilmene gerek yok.
 - **Profil:** ad, 8 yerleşik avatardan seçim, **kendi fotoğrafını yükleme** (kare kırpılır + optimize edilir), **profil arka plan resmi**, seviye, XP çubuğu
 - **Başarımlar:** otomatik açılır, XP verir, kilitli/açık durumları ve ilerleme çubuğu gösterilir
 - **İstatistikler:** toplam oyun, oynanan oyun, toplam süre, en çok oynanan, favori oyun, başarım yüzdesi, süre dağılımı grafiği
-- **Bildirim merkezi:** başarım, seviye atlama, favori, günün oyunu değişimi
+- **Bildirim merkezi:** başarım, seviye atlama, favori, yeni oyun eklenmesi
 - **Ayarlar:** tema (Koyu / Gece / Füme), vurgu rengi (Pembe / Altın / Nötr), ızgara yoğunluğu, hareketi azaltma, profili sıfırlama ve yerel verileri temizleme (onaylı)
 
 **Gezinme**
@@ -52,7 +52,7 @@ Oyunu klasöre at → tool siteyi otomatik günceller. Kod bilmene gerek yok.
 | `emirix.v2.playtime` | Oyun başına `{ seconds, first, last, launches }` |
 | `emirix.v2.settings` | `{ theme, accent, density, reduceMotion, layout, sidebar }` |
 | `emirix.v2.notifications` | Bildirim listesi |
-| `emirix.v2.daily`   | Günün oyunu: `{ date, gameId }` |
+| `emirix.v2.newest`  | Yeni eklenen oyun: `{ gameId }` |
 | `emirix.v2.sort`    | Seçili sıralama |
 
 > Mevcut anahtarlar (`emirix.favorites`, `emirix.recent`, `emirix.plays`, `emirix.tab`) aynen korunur; eski kayıtlar yeni arayüzde çalışmaya devam eder.

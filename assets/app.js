@@ -21,7 +21,7 @@ const LS = {
   playtime: "emirix.v2.playtime",
   settings: "emirix.v2.settings",
   notifications: "emirix.v2.notifications",
-  daily: "emirix.v2.daily",
+  newest: "emirix.v2.newest",
   sort: "emirix.v2.sort"
 };
 
@@ -42,7 +42,7 @@ const state = {
   achievements: {},
   settings: { theme: "dark", accent: "pink", density: "comfortable", reduceMotion: false, layout: "grid", sidebar: "full" },
   notifications: [],
-  daily: { date: "", gameId: "" },
+  newest: { gameId: "" },
   openId: null,
   detailId: null,
   heroIndex: 0,
@@ -189,12 +189,6 @@ function timeAgo(ts) {
   return fmtDate(ts);
 }
 
-function todayKey() {
-  const d = new Date();
-  const p = n => String(n).padStart(2, "0");
-  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
-}
-
 function motionOK() { return !state.settings.reduceMotion; }
 
 /* ---------- Kayıtlar ---------- */
@@ -229,8 +223,8 @@ function loadStores() {
   const nt = lsGet(LS.notifications, []);
   state.notifications = Array.isArray(nt) ? nt.slice(0, 60) : [];
 
-  const dl = lsGet(LS.daily, null);
-  if (dl && typeof dl === "object") state.daily = Object.assign({ date: "", gameId: "" }, dl);
+  const nw = lsGet(LS.newest, null);
+  if (nw && typeof nw === "object") state.newest = Object.assign({ gameId: "" }, nw);
 
   const sort = lsGet(LS.sort, "default");
   if (["default", "az", "za", "newest", "played"].indexOf(sort) >= 0) state.sort = sort;
@@ -292,7 +286,7 @@ const els = {
   quickBox: $("#quickBox"), quickList: $("#quickList"), viewToggle: $("#viewToggle"),
 
   hero: $("#hero"), heroStage: $("#heroStage"), heroPrev: $("#heroPrev"), heroNext: $("#heroNext"), heroDots: $("#heroDots"),
-  dailySection: $("#dailySection"), dailyCard: $("#dailyCard"),
+  newestSection: $("#newestSection"), newestCard: $("#newestCard"),
   continueSection: $("#continueSection"), continueRow: $("#continueRow"),
 
   slotDiscover: $("#slotDiscover"), slotLibrary: $("#slotLibrary"),
@@ -964,7 +958,7 @@ function renderCards(host, list, emptyHost, emptySpec) {
 function heroGames() {
   const feat = state.all.filter(g => g.featured);
   const rest = state.all.filter(g => !g.featured);
-  return feat.concat(rest).slice(0, 5);
+  return feat.concat(rest);
 }
 
 function showSlide(i) {
@@ -1278,65 +1272,61 @@ function renderHero() {
   activateHeroSlide();
 }
 
-/* ---------- Günün oyunu ---------- */
+/* ---------- Yeni eklenen oyun ---------- */
 
-function dailyGame() {
+function addedTs(g) {
+  const t = new Date(g.addedAt || 0).getTime();
+  return isNaN(t) ? 0 : t;
+}
+
+function newestGame() {
   if (!state.all.length) return null;
 
-  const date = todayKey();
-  if (state.daily.date === date && state.daily.gameId) {
-    const g = gameById(state.daily.gameId);
-    if (g) return g;
-  }
+  /* Kütüphaneye en son eklenen oyun (addedAt en yeni olan) */
+  let g = state.all[0];
+  state.all.forEach(x => { if (addedTs(x) > addedTs(g)) g = x; });
 
-  /* Tarihe göre deterministik seçim */
-  const ids = state.all.map(g => g.id).slice().sort();
-  let hash = 0;
-  for (let i = 0; i < date.length; i++) hash = ((hash * 31) + date.charCodeAt(i)) >>> 0;
-  const pick = ids[hash % ids.length];
-  const g = gameById(pick) || state.all[0];
+  const changed = !!state.newest.gameId && state.newest.gameId !== g.id;
+  state.newest = { gameId: g.id };
+  lsSet(LS.newest, state.newest);
 
-  const changed = !!state.daily.date && state.daily.date !== date;
-  state.daily = { date: date, gameId: g.id };
-  lsSet(LS.daily, state.daily);
-
-  if (changed) pushNotification("daily", "Günün oyunu değişti", g.name + " bugünün öne çıkan oyunu.");
+  if (changed) pushNotification("newest", "Yeni oyun eklendi", g.name + " kütüphaneye eklendi.");
 
   return g;
 }
 
-function renderDaily() {
-  if (!els.dailyCard) return;
-  const g = dailyGame();
-  if (!g) { els.dailySection.hidden = true; return; }
+function renderNewest() {
+  if (!els.newestCard) return;
+  const g = newestGame();
+  if (!g) { els.newestSection.hidden = true; return; }
 
-  els.dailySection.hidden = false;
-  els.dailyCard.innerHTML = "";
+  els.newestSection.hidden = false;
+  els.newestCard.innerHTML = "";
 
-  els.dailyCard.appendChild(artBox(g, "daily-art"));
+  els.newestCard.appendChild(artBox(g, "newest-art"));
 
   const body = document.createElement("div");
-  body.className = "daily-body";
+  body.className = "newest-body";
 
   const kicker = document.createElement("span");
-  kicker.className = "daily-kicker";
-  kicker.textContent = "Günün Oyunu · " + fmtDate(Date.now());
+  kicker.className = "newest-kicker";
+  kicker.textContent = "Yeni Eklenen Oyun · " + fmtDate(g.addedAt);
   body.appendChild(kicker);
 
   const title = document.createElement("h3");
-  title.className = "daily-title";
+  title.className = "newest-title";
   title.textContent = g.name;
   body.appendChild(title);
 
   if (g.description) {
     const d = document.createElement("p");
-    d.className = "daily-desc";
+    d.className = "newest-desc";
     d.textContent = g.description;
     body.appendChild(d);
   }
 
   const actions = document.createElement("div");
-  actions.className = "daily-actions";
+  actions.className = "newest-actions";
 
   const play = document.createElement("button");
   play.type = "button";
@@ -1353,7 +1343,7 @@ function renderDaily() {
   actions.appendChild(more);
 
   body.appendChild(actions);
-  els.dailyCard.appendChild(body);
+  els.newestCard.appendChild(body);
 }
 
 /* ---------- Devam et ---------- */
@@ -1507,7 +1497,7 @@ function renderView() {
   const v = state.view;
   if (v === "discover") {
     renderHero();
-    renderDaily();
+    renderNewest();
     renderContinue();
     renderCollection();
   } else if (v === "library") {
@@ -2458,7 +2448,7 @@ async function clearLocalData() {
   state.playtime = {};
   state.achievements = {};
   state.notifications = [];
-  state.daily = { date: "", gameId: "" };
+  state.newest = { gameId: "" };
   state.profile = { name: "Oyuncu", avatar: AVATARS[0].id, since: Date.now(), level: 1, photo: "", banner: "" };
   state.settings = { theme: "dark", accent: "pink", density: "comfortable", reduceMotion: false, layout: "grid", sidebar: "full" };
   state.query = "";

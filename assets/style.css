@@ -914,6 +914,9 @@ main {
   bottom: 24px;
   z-index: 4;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 260px;
   gap: 7px;
 }
 
@@ -1175,9 +1178,9 @@ main {
 [data-layout="list"] .gcard-play { width: 26px; height: 26px; right: 10px; bottom: 8px; }
 [data-layout="list"] .gcard-tools { top: 6px; right: 10px; }
 
-/* ---------- Günün oyunu ---------- */
+/* ---------- Yeni eklenen oyun ---------- */
 
-.daily {
+.newest {
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
   background: var(--bg-2);
@@ -1185,15 +1188,15 @@ main {
   overflow: hidden;
 }
 
-.daily-art {
+.newest-art {
   position: relative;
   min-height: 260px;
   background: #0D0D11;
 }
 
-.daily-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.newest-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
-.daily-art.is-ph {
+.newest-art.is-ph {
   display: grid;
   place-items: center;
   background: linear-gradient(150deg, #1B1B21 0%, #22222A 100%);
@@ -1202,14 +1205,14 @@ main {
   color: #3D3D48;
 }
 
-.daily-body {
+.newest-body {
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding: 30px 34px;
 }
 
-.daily-kicker {
+.newest-kicker {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1220,9 +1223,9 @@ main {
   color: var(--accent);
 }
 
-.daily-title { margin-top: 12px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
+.newest-title { margin-top: 12px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
 
-.daily-desc {
+.newest-desc {
   margin-top: 12px;
   font-size: 13.5px;
   line-height: 1.6;
@@ -1234,7 +1237,7 @@ main {
 }
 
 
-.daily-actions { display: flex; gap: 10px; margin-top: 24px; }
+.newest-actions { display: flex; gap: 10px; margin-top: 24px; }
 
 /* ---------- Yatay kaydırma şeridi ---------- */
 
@@ -2221,9 +2224,9 @@ body::before {
 .gcard:hover .gcard-play { transform: scale(1.1); }
 .gcard-play:hover { transform: scale(1.16) rotate(8deg); }
 
-/* Günün oyunu + mini kartlar */
-.daily { transition: transform .3s var(--ease), box-shadow .3s; }
-.daily:hover { transform: translateY(-3px); box-shadow: 0 22px 46px rgba(0, 0, 0, .4); }
+/* Yeni eklenen oyun + mini kartlar */
+.newest { transition: transform .3s var(--ease), box-shadow .3s; }
+.newest:hover { transform: translateY(-3px); box-shadow: 0 22px 46px rgba(0, 0, 0, .4); }
 .mini { animation: popIn .45s var(--ease) backwards; }
 .mini-play { transition: opacity .2s, transform .22s var(--ease); }
 .mini:hover .mini-play { opacity: 1; transform: scale(1.1); }
@@ -2344,9 +2347,9 @@ body::before {
   .hero { height: clamp(420px, 58vh, 600px); }
   .hero-desc { font-size: 12.5px; -webkit-line-clamp: 2; }
   .hero-content { padding: 0 24px 32px; }
-  .daily { grid-template-columns: 1fr; }
-  .daily-art { min-height: 200px; aspect-ratio: 16 / 9; }
-  .daily-body { padding: 24px; }
+  .newest { grid-template-columns: 1fr; }
+  .newest-art { min-height: 200px; aspect-ratio: 16 / 9; }
+  .newest-body { padding: 24px; }
   .chart-row { grid-template-columns: 130px minmax(0, 1fr) 68px; }
 }
 

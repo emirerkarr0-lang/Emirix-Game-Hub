@@ -1,7 +1,7 @@
 {
   "siteName": "Emirix Game Hub",
-  "generatedAt": "2026-12-26T20:47:51.914Z",
-  "count": 5,
+  "generatedAt": "2026-12-28T16:32:25.756Z",
+  "count": 6,
   "games": [
     {
       "id": "acik-deniz",
@@ -85,6 +85,21 @@
       "order": 999,
       "featured": false,
       "addedAt": "2026-12-26T20:47:47.199Z"
+    },
+    {
+      "id": "ultimate-football",
+      "name": "Ultimate FootBall",
+      "description": "ULTIMATE FOOTBALL 25, gece stadyumu atmosferinde hızlı tempolu maçlara çıkıp çalımlar, paslar ve kritik gollerle rakibini alt etmeye odaklanan pratik bir futbol oyunudur.",
+      "tags": [
+        "oyun"
+      ],
+      "thumbnail": "games/ultimate-football/cover.png",
+      "video": "",
+      "url": "games/ultimate-football/index.html",
+      "folder": "ultimate-football",
+      "order": 999,
+      "featured": false,
+      "addedAt": "2026-12-28T16:23:25.600Z"
     }
   ]
 }
