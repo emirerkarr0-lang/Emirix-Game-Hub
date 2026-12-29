@@ -1,7 +1,7 @@
 {
   "siteName": "Emirix Game Hub",
-  "generatedAt": "2026-12-28T18:47:59.007Z",
-  "count": 7,
+  "generatedAt": "2026-12-28T21:05:57.838Z",
+  "count": 8,
   "games": [
     {
       "id": "acik-deniz",
@@ -85,6 +85,21 @@
       "order": 999,
       "featured": false,
       "addedAt": "2026-12-26T20:47:47.199Z"
+    },
+    {
+      "id": "turkish-flight-simulator-tfs",
+      "name": "Turkish Flight Simulator TFS",
+      "description": "**Turkish Flight Simulator (TFS)**, modern bir savaş uçağının kokpitinde Türkiye semalarında yüksek hızlı uçuşlar yapıp zorlu manevra ve görevleri tamamladığın gerçekçi bir uçuş simülasyonudur.",
+      "tags": [
+        "oyun"
+      ],
+      "thumbnail": "games/turkish-flight-simulator-tfs/cover.png",
+      "video": "",
+      "url": "games/turkish-flight-simulator-tfs/index.html",
+      "folder": "turkish-flight-simulator-tfs",
+      "order": 999,
+      "featured": false,
+      "addedAt": "2026-12-28T21:05:12.569Z"
     },
     {
       "id": "turkish-truck-simulator-tts",

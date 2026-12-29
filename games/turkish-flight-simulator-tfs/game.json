@@ -1,0 +1,12 @@
+{
+  "name": "Turkish Flight Simulator TFS",
+  "description": "**Turkish Flight Simulator (TFS)**, modern bir savaş uçağının kokpitinde Türkiye semalarında yüksek hızlı uçuşlar yapıp zorlu manevra ve görevleri tamamladığın gerçekçi bir uçuş simülasyonudur.",
+  "tags": [
+    "oyun"
+  ],
+  "entry": "index.html",
+  "thumbnail": "",
+  "video": "",
+  "order": 999,
+  "featured": false
+}
