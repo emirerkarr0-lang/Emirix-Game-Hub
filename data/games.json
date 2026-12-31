@@ -1,7 +1,7 @@
 {
   "siteName": "Emirix Game Hub",
-  "generatedAt": "2026-12-28T21:05:57.838Z",
-  "count": 8,
+  "generatedAt": "2026-12-31T21:54:18.749Z",
+  "count": 9,
   "games": [
     {
       "id": "acik-deniz",
@@ -53,6 +53,21 @@
       "order": 999,
       "featured": false,
       "addedAt": "2026-12-26T19:02:48.282Z"
+    },
+    {
+      "id": "pc-store-simulator",
+      "name": "PC Store Simulator",
+      "description": "**Byte Atölyesi: PC Store Simulator**, kendi bilgisayar dükkanını kurup yönettiğin bir simülasyon oyunu. Müşteriler için özel oyuncu sistemleri topluyor, arızalı bilgisayarları tamir ediyor ve donanım parçalarının satışını yaparak işini büyütmeye çalışıyorsun.",
+      "tags": [
+        "oyun"
+      ],
+      "thumbnail": "games/pc-store-simulator/cover.png",
+      "video": "",
+      "url": "games/pc-store-simulator/index.html",
+      "folder": "pc-store-simulator",
+      "order": 999,
+      "featured": false,
+      "addedAt": "2026-12-31T18:48:34.490Z"
     },
     {
       "id": "son-damla",

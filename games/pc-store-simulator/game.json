@@ -1,0 +1,12 @@
+{
+  "name": "PC Store Simulator",
+  "description": "**Byte Atölyesi: PC Store Simulator**, kendi bilgisayar dükkanını kurup yönettiğin bir simülasyon oyunu. Müşteriler için özel oyuncu sistemleri topluyor, arızalı bilgisayarları tamir ediyor ve donanım parçalarının satışını yaparak işini büyütmeye çalışıyorsun.",
+  "tags": [
+    "oyun"
+  ],
+  "entry": "index.html",
+  "thumbnail": "",
+  "video": "",
+  "order": 999,
+  "featured": false
+}

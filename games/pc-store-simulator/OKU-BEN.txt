@@ -1,0 +1,10 @@
+OYUN: PC Store Simulator
+
+Nasil calisir?
+1) index.html dosyasini ac ve oyununu yaz.
+2) game.json icinde isim/aciklama/etiketleri duzenle.
+3) Istersen bu klasore 'cover.png' (kapak resmi) koy.
+4) Terminalde: npm run build   (veya  npm run dev)
+
+Klasor adini degistirmek istersen bu klasorun adini degistir.
+Basinda alt cizgi (_) olan klasorler de listelenir.
