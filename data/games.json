@@ -1,7 +1,7 @@
 {
   "siteName": "Emirix Game Hub",
-  "generatedAt": "2026-12-31T21:54:18.749Z",
-  "count": 9,
+  "generatedAt": "2027-01-01T11:31:56.228Z",
+  "count": 10,
   "games": [
     {
       "id": "acik-deniz",
@@ -20,6 +20,21 @@
       "order": 999,
       "featured": false,
       "addedAt": "2026-12-26T19:54:22.278Z"
+    },
+    {
+      "id": "bahce-nobeti",
+      "name": "Bahçe Nöbeti",
+      "description": "**Bahçe Nöbeti: Zombi Savunması**, güneş ışığı toplayıp bahçene çeşitli savunma bitkileri dikerek dalga dalga gelen zombileri evine ulaşmadan durdurmaya çalıştığın bir kule savunma oyunudur.",
+      "tags": [
+        "oyun"
+      ],
+      "thumbnail": "games/bahce-nobeti/cover.png",
+      "video": "",
+      "url": "games/bahce-nobeti/index.html",
+      "folder": "bahce-nobeti",
+      "order": 999,
+      "featured": false,
+      "addedAt": "2027-01-01T11:30:40.440Z"
     },
     {
       "id": "dead-signal",

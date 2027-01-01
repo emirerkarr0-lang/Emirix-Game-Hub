@@ -1,0 +1,12 @@
+{
+  "name": "Bahçe Nöbeti",
+  "description": "**Bahçe Nöbeti: Zombi Savunması**, güneş ışığı toplayıp bahçene çeşitli savunma bitkileri dikerek dalga dalga gelen zombileri evine ulaşmadan durdurmaya çalıştığın bir kule savunma oyunudur.",
+  "tags": [
+    "oyun"
+  ],
+  "entry": "index.html",
+  "thumbnail": "",
+  "video": "",
+  "order": 999,
+  "featured": false
+}
